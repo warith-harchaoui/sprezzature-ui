@@ -41,6 +41,8 @@ Shell completion:
   eval "$(_SPREZZATURE_UI_COMPLETE=zsh_source sprezzature-ui)"    # zsh
 
 Run `sprezzature-ui tools` to see which tools can run on this machine.
+
+⭐️ on GitHub: https://github.com/warith-harchaoui/sprezzature-ui
 """
 
 

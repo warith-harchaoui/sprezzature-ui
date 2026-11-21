@@ -6,6 +6,8 @@ La moitié déterministe d'un skill d'interface : trouver les chaînes qui
 devraient être dans un catalogue de traduction, et échafauder le catalogue où
 elles ont leur place, compilé en JSON (JavaScript Object Notation, un format texte dans lequel les programmes rangent des données en champs nommés, comme `{"annee": 2026}`).
 
+Laissez une [⭐️](https://github.com/warith-harchaoui/sprezzature-ui) sur GitHub si mon aide le mérite.
+
 L'autre moitié, c'est écrire l'interface : du HTML sémantique, des
 utilitaires Tailwind et des modules ES (ECMAScript, le nom officiel de JavaScript ; ses modules sont les lignes `import`
 qu'un navigateur exécute telles quelles) simples, sans runtime de framework,

@@ -6,6 +6,8 @@ The deterministic half of a frontend skill: find the strings that should be
 in a translation catalogue, and scaffold the catalogue they belong in,
 compiled to JSON (JavaScript Object Notation, a text format in which programs store data as named fields, like `{"year": 2026}`).
 
+Drop a [⭐️](https://github.com/warith-harchaoui/sprezzature-ui) on GitHub if my help deserves it.
+
 The other half is writing the interface: semantic HTML, Tailwind utilities
 and plain ES (ECMAScript, the official name of JavaScript; its modules are the `import` lines a browser runs as is) modules, no framework runtime, with dark-mode peers, focus
 rings and reduced-motion guards. That half is the model's work, guided by
