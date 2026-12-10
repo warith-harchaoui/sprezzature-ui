@@ -21,7 +21,7 @@ import tempfile
 from pathlib import Path
 
 try:
-    from fastapi import FastAPI
+    from fastapi import FastAPI, HTTPException
     from fastapi.responses import RedirectResponse
 except ImportError as exc:  # pragma: no cover - dependency guard
     raise ImportError(
@@ -47,12 +47,20 @@ app = FastAPI(
 )
 
 
+#: The largest source one request may post, in characters.
+MAX_SOURCE_CHARS = 2_000_000
+
+
 class AuditRequest(BaseModel):
     """One source file, as text."""
 
-    source: str = Field(description="The file's contents.")
+    source: str = Field(
+        description="The file's contents, at most 2,000,000 characters.",
+    )
     filename: str = Field(
         default="app.js",
+        # Only its extension is used, and it is echoed in every finding.
+        max_length=16_384,
         description="Name the source is reported under. Its **extension "
                     "decides which rules run** — .js and .html are read for "
                     "embedded translations, .py for inlined prompts.",
@@ -89,6 +97,19 @@ def audit(request: AuditRequest) -> dict:
     reason this is a gate rather than a chore.
     """
     from sprezzature_ui_scripts.audit_i18n import JS_EXTS, PY_EXTS, audit_path
+
+    # Unbounded, one POST held the server for as long as the regexes and the
+    # parser took over it. Two million characters is a large hand-written
+    # module; a bundle that size wants the CLI. Checked here rather than with
+    # `max_length` on the field: a constraint sends the string through
+    # pydantic-core's own check, which rejects a lone surrogate and then fails
+    # to encode its own error message, a 500 the route had already fixed.
+    if len(request.source) > MAX_SOURCE_CHARS:
+        raise HTTPException(
+            status_code=413,
+            detail=f"source holds {len(request.source):,} characters; the limit is "
+            f"{MAX_SOURCE_CHARS:,}. Run sprezzature-ui-i18n-audit on the file instead.",
+        )
 
     with tempfile.TemporaryDirectory() as scratch:
         # Only the extension is used. The name is the caller's to choose, and
