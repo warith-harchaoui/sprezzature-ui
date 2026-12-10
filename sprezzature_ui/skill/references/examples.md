@@ -11,7 +11,7 @@ User: "Give me a primary button labeled 'Get started'."
 
 ```html
 <button class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full
-               bg-brand-blue px-5 py-3 text-[17px] font-semibold text-white
+               bg-brand-blue-ink px-5 py-3 text-[17px] font-bold text-white
                transition-transform duration-100 ease-out
                hover:opacity-90 active:scale-[0.97]
                focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue
@@ -29,15 +29,15 @@ User: "Give me a primary button labeled 'Get started'."
 
 <dialog id="del" class="w-full max-w-sm rounded-2xl bg-surface-primary p-5 text-center
                          backdrop:bg-black/40 dark:bg-surface-primary-dark">
-  <h2 class="text-[17px] font-semibold text-label-primary dark:text-label-primary-dark">
+  <h2 class="text-[17px] font-bold text-label-primary dark:text-label-primary-dark">
     Delete this project?
   </h2>
-  <p class="mt-1 text-[15px] text-label-secondary dark:text-label-secondary-dark">
+  <p class="mt-1 text-[17px] text-label-secondary dark:text-label-secondary-dark">
     This action can't be undone.
   </p>
   <div class="mt-5 flex gap-2">
-    <button value="cancel" class="flex-1 min-h-11 rounded-xl bg-surface-secondary px-4 font-medium text-label-primary dark:bg-surface-secondary-dark dark:text-label-primary-dark">Cancel</button>
-    <button value="delete" class="flex-1 min-h-11 rounded-xl bg-brand-red px-4 font-semibold text-white">Delete</button>
+    <button value="cancel" class="flex-1 min-h-11 rounded-xl bg-surface-secondary px-4 text-label-primary dark:bg-surface-secondary-dark dark:text-label-primary-dark">Cancel</button>
+    <button value="delete" class="flex-1 min-h-11 rounded-xl bg-brand-red-ink px-4 font-bold text-white">Delete</button>
   </div>
 </dialog>
 

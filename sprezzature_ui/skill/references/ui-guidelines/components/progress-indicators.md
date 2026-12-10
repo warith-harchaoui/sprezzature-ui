@@ -23,7 +23,7 @@
 
 ```html
 <label class="block">
-  <span class="text-[15px]">Uploading…</span>
+  <span class="text-[17px]">Uploading…</span>
   <progress max="100" value="42" class="mt-1 h-2 w-full overflow-hidden rounded-full bg-surface-secondary [&::-webkit-progress-bar]:bg-surface-secondary [&::-webkit-progress-value]:bg-brand-blue dark:bg-surface-secondary-dark">42 %</progress>
 </label>
 ```
@@ -32,7 +32,7 @@
 
 ```html
 <button aria-busy="true" disabled
-        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-blue px-5 py-3 text-white opacity-90">
+        class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-blue-ink px-5 py-3 text-white opacity-90">
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" class="animate-spin motion-reduce:animate-pulse" aria-hidden="true">
     <path d="M21 12a9 9 0 11-6.219-8.56"/>
   </svg>

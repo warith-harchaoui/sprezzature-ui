@@ -28,7 +28,7 @@
             pb-[max(env(safe-area-inset-bottom),8px)] pt-2 dark:bg-surface-primary-dark/70">
   <ul class="mx-auto grid max-w-md grid-cols-4 gap-1 px-2">
     <li>
-      <a href="/" aria-current="page" class="grid place-items-center gap-1 rounded-lg py-1 text-[11px] text-brand-blue">
+      <a href="/" aria-current="page" class="grid place-items-center gap-1 rounded-lg py-1 text-[13px] text-brand-blue">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12l9-9 9 9M5 10v10h14V10"/></svg>
         Home
       </a>

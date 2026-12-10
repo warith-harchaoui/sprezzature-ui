@@ -33,8 +33,8 @@
       Everything you save shows up across your devices in seconds.
     </p>
     <div class="mt-8 flex items-center justify-between">
-      <button class="px-3 py-2 text-brand-blue font-medium">Skip</button>
-      <button class="min-h-11 rounded-full bg-brand-blue px-5 font-semibold text-white">Continue</button>
+      <button class="px-3 py-2 text-brand-blue">Skip</button>
+      <button class="min-h-11 rounded-full bg-brand-blue-ink px-5 font-bold text-white">Continue</button>
     </div>
     <ul class="mt-6 flex justify-center gap-1.5" aria-hidden="true">
       <li class="h-1.5 w-6 rounded-full bg-brand-blue"></li>

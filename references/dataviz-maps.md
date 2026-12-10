@@ -94,14 +94,14 @@ For ratios and rate indicators, cap the number of classes so each zone is distin
 
 ```html
 <figure class="rounded-[10px] bg-surface-secondary p-4 dark:bg-surface-secondary-dark">
-  <figcaption class="text-[17px] font-semibold">Unemployment rate by region, Q3</figcaption>
+  <figcaption class="text-[17px] font-bold">Unemployment rate by region, Q3</figcaption>
   <p class="mt-1 text-[13px] text-label-secondary dark:text-label-secondary-dark">Source: INSEE · 5 classes, natural breaks</p>
   <div id="map" role="img"
        aria-label="Choropleth of France by region: the highest rates are in the south-east; the lowest in the west and Île-de-France"
        class="mt-3 aspect-[4/3]">
     <!-- inline SVG basemap, each <path data-region="…" data-value="…" class="fill-data-sequential-N"> -->
   </div>
-  <details class="mt-3 text-[15px]">
+  <details class="mt-3 text-[17px]">
     <summary>Data table</summary>
     <!-- accessible fallback table -->
   </details>

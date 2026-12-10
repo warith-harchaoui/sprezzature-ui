@@ -18,10 +18,10 @@
 
 | Variant | Use | Tailwind |
 |---|---|---|
-| Primary | Single main action | `bg-brand-blue text-white rounded-full px-5 py-3 font-semibold` |
-| Secondary | Alternate action | `bg-surface-secondary text-label-primary rounded-full px-5 py-3 font-medium` |
-| Tertiary (text) | Low-emphasis action | `text-brand-blue px-3 py-2 font-medium hover:underline` |
-| Destructive | Removes data | `bg-brand-red text-white rounded-full px-5 py-3 font-semibold` |
+| Primary | Single main action | `bg-brand-blue-ink text-white rounded-full px-5 py-3 font-bold` |
+| Secondary | Alternate action | `bg-surface-secondary text-label-primary rounded-full px-5 py-3` |
+| Tertiary (text) | Low-emphasis action | `text-brand-blue px-3 py-2 hover:underline` |
+| Destructive | Removes data | `bg-brand-red-ink text-white rounded-full px-5 py-3 font-bold` |
 | Icon-only | Tight chrome | `grid h-11 w-11 place-items-center rounded-full` + `aria-label` |
 
 ## Concrete rules

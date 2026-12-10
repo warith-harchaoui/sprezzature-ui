@@ -24,7 +24,7 @@
       <p class="text-[17px]">Sara Khouri</p>
       <p class="text-[13px] text-label-secondary dark:text-label-secondary-dark">sara@example.com</p>
     </div>
-    <button class="text-brand-blue text-[15px] font-medium">Invite</button>
+    <button class="text-brand-blue text-[17px]">Invite</button>
   </li>
 </ul>
 ```
@@ -32,12 +32,12 @@
 ## Table patterns
 
 ```html
-<table class="w-full text-left text-[15px]">
+<table class="w-full text-left text-[17px]">
   <thead class="sticky top-0 bg-surface-primary/80 backdrop-blur dark:bg-surface-primary-dark/80">
-    <tr class="border-b border-separator/40 text-[13px] uppercase tracking-wider text-label-secondary">
-      <th scope="col" class="px-4 py-2 font-medium">Name</th>
-      <th scope="col" class="px-4 py-2 font-medium text-right">Size</th>
-      <th scope="col" class="px-4 py-2 font-medium text-right">Modified</th>
+    <tr class="border-b border-separator/40 text-[13px] text-label-secondary">
+      <th scope="col" class="px-4 py-2">Name</th>
+      <th scope="col" class="px-4 py-2 text-right">Size</th>
+      <th scope="col" class="px-4 py-2 text-right">Modified</th>
     </tr>
   </thead>
   <tbody class="divide-y divide-separator/40">

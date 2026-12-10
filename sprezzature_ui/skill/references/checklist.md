@@ -62,7 +62,8 @@ the snippets also pass `sprezzature-ux-laws-audit` (the monorepo's `tests/test_s
 
 - [ ] Body ≥ 16 px.
 - [ ] Line length ≤ 75 ch on long-form (`max-w-prose`).
-- [ ] Only weights 400 / 500 / 600 / 700 in use.
+- [ ] Only weights 400 and 700, and at most three sizes (13, 17, 36 px); no spaced capitals.
+- [ ] Text reaches 4.5:1 on what it sits on: white goes on the `ink` tones (`bg-brand-blue-ink`), never on `bg-brand-blue`.
 - [ ] Tabular numerals on numeric tables.
 
 ## Motion

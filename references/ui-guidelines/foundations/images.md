@@ -51,7 +51,7 @@
 ### Avatar with fallback
 
 ```html
-<span class="grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-surface-secondary text-sm font-medium text-label-secondary">
+<span class="grid h-10 w-10 place-items-center overflow-hidden rounded-full bg-surface-secondary text-sm text-label-secondary">
   <img src="/u/123.jpg" alt="" class="h-full w-full object-cover" onerror="this.replaceWith(this.nextElementSibling)">
   <span aria-hidden="true">WH</span>
 </span>

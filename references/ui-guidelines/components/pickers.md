@@ -22,7 +22,7 @@
 
 ```html
 <label class="block">
-  <span class="block text-[15px] font-medium">Pick a date</span>
+  <span class="block text-[17px]">Pick a date</span>
   <input type="date" name="when"
          class="mt-1 block w-full rounded-xl border border-separator bg-surface-secondary px-3 py-2.5 text-[17px]
                 focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30
@@ -34,13 +34,13 @@
 
 ```html
 <dialog id="picker" class="m-auto w-full max-w-sm rounded-2xl bg-surface-primary p-5 backdrop:bg-black/40 dark:bg-surface-primary-dark">
-  <h2 class="text-[17px] font-semibold">Choose a color</h2>
+  <h2 class="text-[17px] font-bold">Choose a color</h2>
   <div role="radiogroup" aria-label="Color" class="mt-4 grid grid-cols-6 gap-2">
     <!-- buttons styled as color swatches -->
   </div>
   <div class="mt-5 flex justify-end gap-2">
     <button value="cancel" class="min-h-11 rounded-xl bg-surface-secondary px-4 dark:bg-surface-secondary-dark">Cancel</button>
-    <button value="done"   class="min-h-11 rounded-xl bg-brand-blue px-4 font-semibold text-white">Done</button>
+    <button value="done"   class="min-h-11 rounded-xl bg-brand-blue-ink px-4 font-bold text-white">Done</button>
   </div>
 </dialog>
 ```

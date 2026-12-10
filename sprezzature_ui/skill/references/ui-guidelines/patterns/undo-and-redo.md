@@ -24,9 +24,9 @@
 ```html
 <div id="undo" role="status" aria-live="polite"
      class="pointer-events-none fixed inset-x-0 bottom-6 z-40 mx-auto flex max-w-sm justify-center px-4">
-  <div class="pointer-events-auto flex items-center gap-3 rounded-full bg-label-primary px-4 py-2 text-[15px] text-surface-primary dark:bg-label-primary-dark dark:text-surface-primary-dark">
+  <div class="pointer-events-auto flex items-center gap-3 rounded-full bg-label-primary px-4 py-2 text-[17px] text-surface-primary dark:bg-label-primary-dark dark:text-surface-primary-dark">
     <span>Item moved.</span>
-    <button id="undo-btn" class="font-semibold text-brand-blue">Undo</button>
+    <button id="undo-btn" class="font-bold text-brand-blue">Undo</button>
   </div>
 </div>
 ```

@@ -33,7 +33,7 @@
 ```html
 <div id="toast" role="status" aria-live="polite"
      class="pointer-events-none fixed inset-x-0 bottom-6 z-40 mx-auto flex max-w-sm justify-center px-4">
-  <div class="pointer-events-auto rounded-full bg-label-primary px-4 py-2 text-[15px] font-medium text-surface-primary opacity-0 transition-opacity duration-200 dark:bg-label-primary-dark dark:text-surface-primary-dark">
+  <div class="pointer-events-auto rounded-full bg-label-primary px-4 py-2 text-[17px] text-surface-primary opacity-0 transition-opacity duration-200 dark:bg-label-primary-dark dark:text-surface-primary-dark">
     Saved
   </div>
 </div>

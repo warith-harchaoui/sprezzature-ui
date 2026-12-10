@@ -28,8 +28,8 @@ Dynamic-colour generation: the skill ships static `DEFAULT` / `dark` / `light` v
 |---|---|---|
 | Display large / medium / small | Display / Title 1 | `text-5xl` / `text-4xl` |
 | Headline large / medium / small | Title 2 / Title 3 | `text-2xl` / `text-xl` |
-| Title large / medium / small | Headline | `text-[17px] font-semibold` |
-| Body large / medium / small | Body / Callout / Subhead | `text-[17px]` / `text-base` / `text-[15px]` |
+| Title large / medium / small | Headline | `text-[17px] font-bold` |
+| Body large / medium / small | Body / Callout / Subhead | `text-[17px]` / `text-base` / `text-[17px]` |
 | Label large / medium / small | Footnote / Caption | `text-[13px]` / `text-xs` |
 
 Reference type: Material uses Roboto Flex. The skill ships the classic Roboto super-family (Roboto / Roboto Serif / Roboto Mono: the three-Roboto rule) under `sprezzature-ui/assets/fonts/roboto*/`; see `ui-guidelines/foundations/typography.md`.

@@ -64,7 +64,7 @@ Design **mobile-first**: write base classes for the smallest size, then layer `m
 ```html
 <main class="mx-auto w-full max-w-3xl px-4 py-8 sm:px-6 sm:py-12">
   <header class="mb-8 space-y-2">
-    <h1 class="text-3xl font-semibold tracking-tight text-label-primary dark:text-label-primary-dark sm:text-4xl">Title</h1>
+    <h1 class="text-3xl font-bold tracking-tight text-label-primary dark:text-label-primary-dark sm:text-4xl">Title</h1>
     <p class="text-base text-label-secondary dark:text-label-secondary-dark">Subtitle that explains the page.</p>
   </header>
   <section class="space-y-6">

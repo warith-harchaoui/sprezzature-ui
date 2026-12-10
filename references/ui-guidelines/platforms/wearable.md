@@ -14,7 +14,7 @@
 
 ## Patterns
 
-- Vertical list of large rows (`min-h-14`, `text-[19px]`).
+- Vertical list of large rows (`min-h-14`, `text-[17px]`).
 - Single full-screen action ("Pay", "Start workout").
 - Notifications expand to a single-action sheet.
 

@@ -34,7 +34,7 @@
 ### Visible focus ring (Tailwind)
 
 ```html
-<button class="rounded-full bg-brand-blue px-5 py-3 font-medium text-white
+<button class="rounded-full bg-brand-blue-ink px-5 py-3 text-white
                focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue
                focus-visible:ring-offset-2 focus-visible:ring-offset-white
                dark:focus-visible:ring-offset-black">

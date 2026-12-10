@@ -46,7 +46,7 @@ Only define a custom element when the widget is **truly reusable** (used in 3+ p
 class CopyButton extends HTMLElement {
   static observedAttributes = ['data-value'];
   connectedCallback() {
-    this.innerHTML = `<button class="rounded-full bg-brand-blue px-4 py-2 text-white">Copy</button>`;
+    this.innerHTML = `<button class="rounded-full bg-brand-blue-ink px-4 py-2 text-white">Copy</button>`;
     this.querySelector('button').addEventListener('click', () => {
       navigator.clipboard.writeText(this.dataset.value || '');
     });
@@ -139,11 +139,11 @@ Trust the platform:
 ```html
 <form id="signin" class="space-y-3" novalidate>
   <label class="block">
-    <span class="text-sm font-medium">Email</span>
+    <span class="text-sm">Email</span>
     <input name="email" type="email" autocomplete="email" required
            class="mt-1 w-full rounded-xl border border-separator bg-surface-secondary px-3 py-2.5 dark:bg-surface-secondary-dark" />
   </label>
-  <button class="min-h-11 w-full rounded-full bg-brand-blue px-4 font-semibold text-white">Sign in</button>
+  <button class="min-h-11 w-full rounded-full bg-brand-blue-ink px-4 font-bold text-white">Sign in</button>
 </form>
 ```
 
@@ -160,15 +160,17 @@ form.addEventListener('submit', async (e) => {
 ## Theme switching
 
 ```js
-// theme.js
+// theme.js — storage throws in a sandboxed frame or with site data
+// blocked; each access is guarded, or that one throw stops the module.
 const KEY = 'color-scheme';
-export function applyTheme(mode = localStorage.getItem(KEY) ?? 'auto') {
+const stored = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+export function applyTheme(mode = stored() ?? 'auto') {
   const sys = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   document.documentElement.dataset.colorScheme = mode === 'auto' ? sys : mode;
-  localStorage.setItem(KEY, mode);
+  try { localStorage.setItem(KEY, mode); } catch { /* not persisted */ }
 }
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-  if ((localStorage.getItem(KEY) ?? 'auto') === 'auto') applyTheme('auto');
+  if ((stored() ?? 'auto') === 'auto') applyTheme('auto');
 });
 applyTheme();
 ```
@@ -203,8 +205,8 @@ never gets surprised by a hard-coded scheme.
 Both variants and the full vanilla-JS wiring (clicks, keyboard,
 sync-across-instances, system-change pass-through) live in
 [`sprezzature-ui/assets/components/theme-toggle.html`](../assets/components/theme-toggle.html).
-Drop the block, import `applyTheme` from `theme.js`, and it works,
-with no other state to wire.
+Drop the block and its `<script>` in: the wiring carries its own
+`applyTheme`, so it needs no other file and no other state.
 
 ## i18n (EN / FR)
 

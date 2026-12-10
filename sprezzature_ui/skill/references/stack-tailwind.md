@@ -88,9 +88,11 @@ module.exports = {
       },
       colors: {
         brand: {
-          blue:      { DEFAULT: '#0088FF', dark: '#0091FF', light: '#CCE7FF' },
-          red:       { DEFAULT: '#FF383C', dark: '#FF4245', light: '#FFD7D8' },
-          green:     { DEFAULT: '#34C759', dark: '#30D158', light: '#D6F4DE' },
+          // `ink`: the tone that carries text at 4.5:1. White on #0088FF is
+          // 3.52:1; on #0073E9, the deraison.ai button blue, it is 4.54:1.
+          blue:      { DEFAULT: '#0088FF', dark: '#0091FF', light: '#CCE7FF', ink: '#0073E9' },
+          red:       { DEFAULT: '#FF383C', dark: '#FF4245', light: '#FFD7D8', ink: '#E00005' },
+          green:     { DEFAULT: '#34C759', dark: '#30D158', light: '#D6F4DE', ink: '#217E38' },
           orange:    { DEFAULT: '#FF8D28', dark: '#FF9230', light: '#FFE8D4' },
           yellow:    { DEFAULT: '#FFCC00', dark: '#FFD600', light: '#FFF5CC' },
           purple:    { DEFAULT: '#CB30E0', dark: '#DB34F2', light: '#F5D6F9' },
@@ -100,8 +102,10 @@ module.exports = {
         label: {
           primary:        { DEFAULT: '#000000' },
           'primary-dark':   '#FFFFFF',
-          secondary:      { DEFAULT: 'rgba(60,60,67,0.6)' },
+          // 75 %, not Apple's 60 %: 60 % gives 3.3:1 on surface.secondary.
+          secondary:      { DEFAULT: 'rgba(60,60,67,0.75)' },
           'secondary-dark': 'rgba(235,235,245,0.6)',
+          // Rules, tracks and icons only: 1.7:1 is no colour for text.
           tertiary:       { DEFAULT: 'rgba(60,60,67,0.3)' },
           'tertiary-dark':  'rgba(235,235,245,0.3)',
         },
@@ -113,7 +117,7 @@ module.exports = {
           tertiary:         { DEFAULT: '#FFFFFF' },
           'tertiary-dark':    '#2C2C2E',
         },
-        separator: 'rgba(60,60,67,0.36)',
+        separator: { DEFAULT: 'rgba(60,60,67,0.36)', dark: 'rgba(84,84,88,0.65)' },
       },
       borderRadius: {
         '2xl': '1rem',
@@ -158,7 +162,7 @@ module.exports = {
   }
   *:focus { outline: none; }
   *:focus-visible {
-    @apply ring-2 ring-brand-blue ring-offset-2 ring-offset-surface-primary;
+    @apply ring-2 ring-brand-blue-ink ring-offset-2 ring-offset-surface-primary;
   }
   html[data-color-scheme="dark"] *:focus-visible {
     @apply ring-offset-surface-primary-dark;
@@ -166,16 +170,11 @@ module.exports = {
 }
 
 @layer components {
-  .h-display  { @apply text-5xl font-bold tracking-tight; }
-  .h-title-1  { @apply text-4xl font-bold tracking-tight; }
-  .h-title-2  { @apply text-2xl font-semibold tracking-tight; }
-  .h-title-3  { @apply text-xl font-semibold; }
-  .h-headline { @apply text-[17px] font-semibold; }
+  /* Three sizes, two weights: see ui-guidelines/foundations/typography.md. */
+  .h-title    { @apply text-4xl font-bold; }
+  .h-heading  { @apply text-[17px] font-bold; }
   .t-body     { @apply text-[17px] leading-relaxed; }
-  .t-callout  { @apply text-base; }
-  .t-subhead  { @apply text-[15px]; }
-  .t-footnote { @apply text-[13px] text-label-secondary dark:text-label-secondary-dark; }
-  .t-caption  { @apply text-xs text-label-tertiary dark:text-label-tertiary-dark; }
+  .t-note     { @apply text-[13px] text-label-secondary dark:text-label-secondary-dark; }
 }
 ```
 

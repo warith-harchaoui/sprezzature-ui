@@ -24,14 +24,14 @@
 <fieldset role="radiogroup" aria-label="View" class="inline-flex w-full max-w-xs rounded-full bg-surface-secondary p-1 dark:bg-surface-secondary-dark">
   <label class="flex-1">
     <input type="radio" name="view" value="list" class="peer sr-only" checked>
-    <span class="block cursor-pointer rounded-full px-3 py-1.5 text-center text-[15px] font-medium
+    <span class="block cursor-pointer rounded-full px-3 py-1.5 text-center text-[17px]
                   peer-checked:bg-surface-primary peer-checked:shadow dark:peer-checked:bg-surface-primary-dark">
       List
     </span>
   </label>
   <label class="flex-1">
     <input type="radio" name="view" value="grid" class="peer sr-only">
-    <span class="block cursor-pointer rounded-full px-3 py-1.5 text-center text-[15px] font-medium
+    <span class="block cursor-pointer rounded-full px-3 py-1.5 text-center text-[17px]
                   peer-checked:bg-surface-primary peer-checked:shadow dark:peer-checked:bg-surface-primary-dark">
       Grid
     </span>

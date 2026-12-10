@@ -27,7 +27,7 @@
 <label for="file" class="block">
   <span class="sr-only">Upload a file</span>
   <div id="drop" class="grid place-items-center rounded-2xl border-2 border-dashed border-separator p-8 text-center transition-colors hover:border-brand-blue">
-    <p class="text-[15px] text-label-secondary dark:text-label-secondary-dark">Drag a file here, or <span class="text-brand-blue underline">choose one</span>.</p>
+    <p class="text-[17px] text-label-secondary dark:text-label-secondary-dark">Drag a file here, or <span class="text-brand-blue underline">choose one</span>.</p>
     <input id="file" type="file" class="sr-only">
   </div>
 </label>

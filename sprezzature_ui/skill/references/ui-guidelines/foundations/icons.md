@@ -63,7 +63,7 @@ Pick one and use it consistently. Do not mix sets in the same surface.
 ### Decorative icon next to label
 
 ```html
-<button class="inline-flex items-center gap-2 rounded-full bg-brand-blue px-4 py-2 text-white">
+<button class="inline-flex items-center gap-2 rounded-full bg-brand-blue-ink px-4 py-2 text-white">
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"
        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
     <path d="M12 5v14M5 12h14"/>

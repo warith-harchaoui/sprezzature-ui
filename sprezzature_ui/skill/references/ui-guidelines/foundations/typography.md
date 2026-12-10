@@ -122,39 +122,32 @@ longform / blog routes).
 ## Core principles
 
 - **One super-family, three siblings.** Stick to Roboto / Roboto Serif / Roboto Mono. No fourth downloaded family.
-- **Focused weights.** 400 / 500 / 700 cover all of chrome and body; the variable axis means weight is free at any value, but only use named steps in markup so the design stays scannable.
-- **Define a small set of styles.** Don't ad-hoc sizes. Build a scale with semantic names (`display`, `title`, `headline`, `body`, `subhead`, `footnote`, `caption`).
+- **Two weights.** Regular (400) and bold (700), nothing between. The variable axis allows any value; markup names only these two, so hierarchy reads at a glance.
+- **Three sizes.** 13 px for notes and metadata, 17 px for body text and headings, 36 px (`text-4xl`) for the one page title or key figure. A heading earns its rank by weight and space, not by a fourth size.
 - **Respect user font-size preferences** — use `rem` and let `html { font-size: 100% }` honor user settings.
 - **Body 16–17 px** desktop, 16 px minimum mobile.
 - **Line height proportional to size**: tight for display (`1.1–1.2`), generous for body (`1.5–1.6`).
 - **Line length** 45–75 characters — `max-w-prose` in Tailwind.
 - **Hierarchy through weight and size, not color.** Subtle color shifts are secondary cues.
-- **Tracking (letter-spacing)** tightens slightly for large display sizes. Roboto sits well at `tracking-tight` for titles ≥ 24 px.
+- **No letter-spacing and no decorative capitals.** Spaced small caps above a section are noise; a bold 13 px label does the same work.
 
 ## Type scale
 
-Built on `rem`. Authors should use Tailwind utility classes — every step has a name.
+Three steps, two weights. Decided on 2026-12-05 after a page with fourteen sizes read as noise: the hierarchy comes from weight and position.
 
-| Role | Size (rem / px) | Weight | Line-height | Tailwind |
+| Role | Size | Weight | Line-height | Tailwind |
 |---|---|---|---|---|
-| Display | 2.75 / 44 | 700 | 1.1 | `text-5xl font-bold tracking-tight` |
-| Title 1 | 2 / 32 | 700 | 1.15 | `text-4xl font-bold tracking-tight` |
-| Title 2 | 1.5 / 24 | 700 | 1.2 | `text-2xl font-semibold tracking-tight` |
-| Title 3 | 1.25 / 20 | 600 | 1.25 | `text-xl font-semibold` |
-| Headline | 1.0625 / 17 | 600 | 1.4 | `text-[17px] font-semibold` |
-| Body | 1.0625 / 17 | 400 | 1.5 | `text-[17px]` |
-| Callout | 1 / 16 | 400 | 1.4 | `text-base` |
-| Subhead | 0.9375 / 15 | 400 | 1.4 | `text-[15px]` |
-| Footnote | 0.8125 / 13 | 400 | 1.4 | `text-[13px]` |
-| Caption 1 | 0.75 / 12 | 400 | 1.3 | `text-xs` |
-| Caption 2 | 0.6875 / 11 | 400 | 1.3 | `text-[11px]` |
+| Title / key figure | 36 px | 700 | 1.15 | `text-4xl font-bold` |
+| Heading | 17 px | 700 | 1.4 | `text-[17px] font-bold` |
+| Body | 17 px | 400 | 1.5 | `text-[17px]` |
+| Note, metadata, caption | 13 px | 400 or 700 | 1.4 | `text-[13px]` |
 
 ## Concrete rules
 
 1. **Three Roboto families only.** No fourth downloaded face. If a surface calls for a "display" look, render it with Roboto Serif weight + size changes rather than introducing a new family.
-2. **At most three weights per surface** in use: 400 / 500 / 700 covers > 95 % of cases.
+2. **Two weights per surface**: 400 and 700.
 3. **Numeric tables** use tabular figures: `font-variant-numeric: tabular-nums` (Tailwind: `tabular-nums`).
-4. **Avoid all caps for body**; allow it sparingly for very short labels with letter-spacing.
+4. **No all caps and no letter-spacing**, for body or labels.
 5. **Italic for true emphasis only**, not for decoration. The italic-variable files cover all three families; use real italics, don't fake-slant.
 6. **Wrap long words** with `overflow-wrap: anywhere` (Tailwind `break-words`) inside narrow containers.
 
@@ -162,15 +155,10 @@ Built on `rem`. Authors should use Tailwind utility classes — every step has a
 
 ```css
 @layer components {
-  .h-display   { @apply text-5xl font-bold tracking-tight; }
-  .h-title-1   { @apply text-4xl font-bold tracking-tight; }
-  .h-title-2   { @apply text-2xl font-semibold tracking-tight; }
-  .h-headline  { @apply text-[17px] font-semibold; }
+  .h-title     { @apply text-4xl font-bold; }
+  .h-heading   { @apply text-[17px] font-bold; }
   .t-body      { @apply text-[17px] leading-relaxed; }
-  .t-callout   { @apply text-base; }
-  .t-subhead   { @apply text-[15px]; }
-  .t-footnote  { @apply text-[13px] text-label-secondary; }
-  .t-caption   { @apply text-xs text-label-tertiary; }
+  .t-note      { @apply text-[13px] text-label-secondary dark:text-label-secondary-dark; }
   /* Longform editorial surfaces lift the serif. */
   .t-prose     { @apply font-serif text-[17px] leading-relaxed; }
 }
@@ -179,7 +167,7 @@ Built on `rem`. Authors should use Tailwind utility classes — every step has a
 ## Checklist
 
 - [ ] Roboto / Roboto Serif / Roboto Mono self-hosted as WOFF2; no fourth downloaded family.
-- [ ] Only the named weight steps (400 / 500 / 700) used in markup.
+- [ ] Only 400 and 700 in markup, and at most three sizes (13, 17, 36 px).
 - [ ] `font-display: swap` on every `@font-face`.
 - [ ] Tailwind `font-sans` resolves to Roboto first; `font-serif` to Roboto Serif; `font-mono` to Roboto Mono.
 - [ ] Body text ≥ 16 px.

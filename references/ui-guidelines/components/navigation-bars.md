@@ -31,7 +31,7 @@
     <button class="grid h-11 w-11 place-items-center rounded-full text-brand-blue hover:bg-surface-secondary dark:hover:bg-surface-secondary-dark" aria-label="Back">
       <svg class="rtl:rotate-180" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
     </button>
-    <h1 class="flex-1 text-center text-[17px] font-semibold">Settings</h1>
+    <h1 class="flex-1 text-center text-[17px] font-bold">Settings</h1>
     <button class="grid h-11 w-11 place-items-center rounded-full text-brand-blue hover:bg-surface-secondary dark:hover:bg-surface-secondary-dark" aria-label="Edit">
       <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 113 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
     </button>

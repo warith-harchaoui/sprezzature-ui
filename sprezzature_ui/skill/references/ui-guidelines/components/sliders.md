@@ -22,11 +22,11 @@
 
 ```html
 <label class="block">
-  <span class="block text-[15px] font-medium">Volume</span>
+  <span class="block text-[17px]">Volume</span>
   <div class="mt-2 flex items-center gap-3">
     <input type="range" id="vol" min="0" max="100" value="60"
            class="flex-1 accent-brand-blue">
-    <output for="vol" class="w-10 text-right text-[15px] tabular-nums text-label-secondary dark:text-label-secondary-dark">60</output>
+    <output for="vol" class="w-10 text-right text-[17px] tabular-nums text-label-secondary dark:text-label-secondary-dark">60</output>
   </div>
 </label>
 <script type="module">

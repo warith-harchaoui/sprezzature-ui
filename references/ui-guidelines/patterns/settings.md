@@ -17,7 +17,7 @@
 ## Concrete rules
 
 1. Real `<ul>` of grouped rows with `divide-y divide-separator/40`.
-2. Section headers `text-[13px] uppercase tracking-wider text-label-secondary mb-2 mt-6 ps-4`.
+2. Section headers `text-[13px] text-label-secondary mb-2 mt-6 ps-4`.
 3. Row internals: `flex items-center justify-between gap-3 min-h-11 px-4`.
 4. Use chevron icons (rotated in RTL) to indicate drill-down rows.
 5. Toggle for binary; select for ≤ 5 enum; sheet picker for > 5.
@@ -28,13 +28,13 @@
 <main class="mx-auto w-full max-w-2xl px-2 py-6 sm:px-4">
   <h1 class="sr-only">Settings</h1>
 
-  <h2 class="ps-4 mt-2 text-[13px] uppercase tracking-wider text-label-secondary dark:text-label-secondary-dark">Account</h2>
+  <h2 class="ps-4 mt-2 text-[13px] text-label-secondary dark:text-label-secondary-dark">Account</h2>
   <ul class="mt-1 rounded-2xl bg-surface-secondary dark:bg-surface-secondary-dark divide-y divide-separator/40">
     <li><a href="/me/profile"   class="flex min-h-11 items-center justify-between gap-3 px-4 py-3"><span>Profile</span><svg class="rtl:rotate-180 h-5 w-5 text-label-tertiary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></li>
     <li><a href="/me/password"  class="flex min-h-11 items-center justify-between gap-3 px-4 py-3"><span>Password</span><svg class="rtl:rotate-180 h-5 w-5 text-label-tertiary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a></li>
   </ul>
 
-  <h2 class="ps-4 mt-6 text-[13px] uppercase tracking-wider text-label-secondary dark:text-label-secondary-dark">Notifications</h2>
+  <h2 class="ps-4 mt-6 text-[13px] text-label-secondary dark:text-label-secondary-dark">Notifications</h2>
   <ul class="mt-1 rounded-2xl bg-surface-secondary dark:bg-surface-secondary-dark divide-y divide-separator/40">
     <li class="flex min-h-11 items-center justify-between gap-3 px-4 py-3">
       <span>Email me about new releases</span>
@@ -45,7 +45,7 @@
     </li>
   </ul>
 
-  <h2 class="ps-4 mt-6 text-[13px] uppercase tracking-wider text-brand-red">Danger zone</h2>
+  <h2 class="ps-4 mt-6 text-[13px] font-bold text-brand-red-ink dark:text-brand-red-dark">Danger zone</h2>
   <ul class="mt-1 rounded-2xl bg-surface-secondary dark:bg-surface-secondary-dark">
     <li><button class="flex min-h-11 w-full items-center px-4 py-3 text-brand-red">Delete account</button></li>
   </ul>

@@ -107,13 +107,13 @@ Hero tile spans both columns; supporting tiles pair up below.
 ```html
 <main class="mx-auto w-full max-w-7xl grid grid-cols-12 gap-4 p-4 sm:p-6">
   <section class="col-span-12 lg:col-span-8 rounded-[10px] bg-surface-secondary p-4 dark:bg-surface-secondary-dark">
-    <h2 class="text-[17px] font-semibold">Where do sales come from?</h2>
+    <h2 class="text-[17px] font-bold">Where do sales come from?</h2>
     <div id="hero" role="img" aria-label="Sales by region" class="mt-3"></div>
   </section>
   <aside class="col-span-12 lg:col-span-4 space-y-4">
     <article class="rounded-[10px] bg-surface-secondary p-4 dark:bg-surface-secondary-dark">
-      <p class="text-[13px] uppercase tracking-wider text-label-tertiary">
-        Revenue <span class="ml-1 normal-case tracking-normal text-label-tertiary">· ↑ higher is better</span>
+      <p class="text-[13px] text-label-secondary">
+        Revenue <span class="ml-1 normal-case tracking-normal text-label-secondary">· ↑ higher is better</span>
       </p>
       <p class="mt-1 text-4xl font-bold tabular-nums">€1.84M</p>
       <p class="mt-1 text-[13px] text-brand-green">+8.4 % WoW</p>
@@ -121,7 +121,7 @@ Hero tile spans both columns; supporting tiles pair up below.
     <!-- … -->
   </aside>
   <section class="col-span-12 lg:col-span-6 rounded-[10px] bg-surface-secondary p-4 dark:bg-surface-secondary-dark">
-    <h2 class="text-[17px] font-semibold">Which categories swung the most this week?</h2>
+    <h2 class="text-[17px] font-bold">Which categories swung the most this week?</h2>
     <div id="swings" role="img" aria-label="Week-over-week change by category" class="mt-3"></div>
   </section>
   <!-- … -->

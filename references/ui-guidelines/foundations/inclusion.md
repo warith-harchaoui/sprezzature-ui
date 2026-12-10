@@ -37,14 +37,14 @@
 ```html
 <div class="space-y-3">
   <label class="block">
-    <span class="text-sm font-medium text-label-primary dark:text-label-primary-dark">Name</span>
+    <span class="text-sm text-label-primary dark:text-label-primary-dark">Name</span>
     <input name="name" autocomplete="name" required dir="auto"
            class="mt-1 w-full rounded-xl border border-separator bg-surface-secondary px-3 py-2.5 text-base text-label-primary
                   placeholder:text-label-tertiary focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30
                   dark:bg-surface-secondary-dark dark:text-label-primary-dark" />
   </label>
   <label class="block">
-    <span class="text-sm font-medium text-label-primary dark:text-label-primary-dark">Pronouns <span class="text-label-tertiary">(optional)</span></span>
+    <span class="text-sm text-label-primary dark:text-label-primary-dark">Pronouns <span class="text-label-tertiary">(optional)</span></span>
     <input name="pronouns" placeholder="e.g. she/her, they/them, han/honom" dir="auto"
            class="mt-1 w-full rounded-xl border border-separator bg-surface-secondary px-3 py-2.5 text-base text-label-primary
                   placeholder:text-label-tertiary focus:border-brand-blue focus:outline-none focus:ring-2 focus:ring-brand-blue/30

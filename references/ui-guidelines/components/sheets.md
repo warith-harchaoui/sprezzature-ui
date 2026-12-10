@@ -30,7 +30,7 @@
                            sm:m-auto sm:max-w-md sm:translate-y-0 sm:rounded-2xl
                            dark:bg-surface-primary-dark">
   <div class="mx-auto mb-3 h-1 w-12 rounded-full bg-label-tertiary/40 sm:hidden" aria-hidden="true"></div>
-  <h2 class="text-[17px] font-semibold">Share</h2>
+  <h2 class="text-[17px] font-bold">Share</h2>
   <ul class="mt-3 divide-y divide-separator/40">
     <li><button class="w-full py-3 text-left">Copy link</button></li>
     <li><button class="w-full py-3 text-left">Email</button></li>
