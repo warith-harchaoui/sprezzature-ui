@@ -4,30 +4,40 @@
   the value in working memory. Copy-paste into any sprezzature-ui project.
 
   The JS strips spaces before submission so the server still receives
-  the raw run. ``inputmode="numeric"`` gives mobile keyboards the
-  number pad without locking out copy-paste of alphanumeric IBANs.
+  the raw run. An IBAN starts with letters (FR76…), so the field keeps
+  the full keyboard: ``inputmode="numeric"`` offered a number pad with
+  no letters on it. ``maxlength`` counts the separators too: 34
+  characters plus 8 spaces is 42, and a limit of 34 cut a long IBAN
+  short as soon as it was formatted.
 -->
-<label class="block">
-  <span class="block text-[14px] font-medium text-label-primary dark:text-label-primary-dark">
+<div>
+<label for="iban" class="block text-[17px] font-bold text-label-primary dark:text-label-primary-dark">
     IBAN
-  </span>
+</label>
   <input id="iban"
          name="iban"
          autocomplete="off"
-         inputmode="numeric"
-         maxlength="34"
+         autocapitalize="characters"
+         spellcheck="false"
+         maxlength="42"
+         aria-describedby="iban-hint"
          placeholder="FR76 3000 6000 0112 3456 7890 189"
-         class="mt-1 block w-full min-h-11 rounded-xl border border-separator bg-surface-secondary px-3 py-2 font-mono text-[15px] tracking-widest text-label-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue focus-visible:ring-offset-2 dark:border-separator-dark dark:bg-surface-secondary-dark dark:text-label-primary-dark">
+         class="mt-1 block w-full min-h-11 rounded-xl border border-separator bg-surface-secondary px-3 py-2 font-mono text-[17px] text-label-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-ink focus-visible:ring-offset-2 dark:border-separator-dark dark:bg-surface-secondary-dark dark:text-label-primary-dark">
   <p id="iban-hint" class="mt-1 text-[13px] text-label-secondary dark:text-label-secondary-dark">
     Chunked four characters at a time — paste the raw value, we will format it.
   </p>
-</label>
+</div>
 <script type="module">
   const el = document.getElementById('iban');
   el.addEventListener('input', () => {
-    const raw = el.value.replace(/\s+/g, '').toUpperCase();
-    const groups = raw.match(/.{1,4}/g) || [];
-    el.value = groups.join(' ');
+    // Keep the caret after the same character it followed, or a correction
+    // in the middle of the value sends it to the end.
+    const caret = el.selectionStart ?? el.value.length;
+    const before = el.value.slice(0, caret).replace(/\s+/g, '').length;
+    const raw = el.value.replace(/\s+/g, '').toUpperCase().slice(0, 34);
+    el.value = (raw.match(/.{1,4}/g) || []).join(' ');
+    const at = before + Math.floor(Math.max(before - 1, 0) / 4);
+    el.setSelectionRange(at, at);
   });
   el.form && el.form.addEventListener('submit', () => {
     el.value = el.value.replace(/\s+/g, '');

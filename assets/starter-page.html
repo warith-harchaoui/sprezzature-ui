@@ -8,7 +8,8 @@
   <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <!-- Inline icon, so the starter asks the server for nothing it does not ship. Replace with /favicon.svg in production. -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230073E9'/%3E%3Ctext x='16' y='22' font-family='Roboto,sans-serif' font-size='17' font-weight='700' text-anchor='middle' fill='%23fff'%3ES%3C/text%3E%3C/svg%3E">
 
   <!-- Three-Roboto rule, self-hosted. In production, copy assets/fonts/roboto*/ to /fonts/roboto*/ -->
   <link rel="preload" href="./fonts/roboto/Roboto-Variable.woff2"           as="font" type="font/woff2" crossorigin>
@@ -20,6 +21,15 @@
   <!-- Tailwind Play CDN — fine for prototyping. Swap to a built CSS for production. -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
+    // Type: Roboto at two weights (font-normal 400, font-bold 700) and three
+    // sizes (text-[13px] notes, text-[17px] body and headings, text-4xl the
+    // page title or one key figure). Hierarchy comes from weight and space.
+    //
+    // Contrast: every `ink` tone carries text at 4.5:1 or more. White on
+    // brand blue #0088FF is 3.52:1, so a filled button uses blue.ink #0073E9
+    // (4.54:1, the deraison.ai button blue). label.secondary is 75 % opaque,
+    // since Apple's 60 % gives 3.3:1 on surface.secondary. label.tertiary
+    // draws rules, tracks and icons, never text.
     tailwind.config = {
       darkMode: ['class', '[data-color-scheme="dark"]'],
       theme: {
@@ -31,9 +41,9 @@
           },
           colors: {
             brand: {
-              blue:      { DEFAULT: '#0088FF', dark: '#0091FF', light: '#CCE7FF' },
-              red:       { DEFAULT: '#FF383C', dark: '#FF4245', light: '#FFD7D8' },
-              green:     { DEFAULT: '#34C759', dark: '#30D158', light: '#D6F4DE' },
+              blue:      { DEFAULT: '#0088FF', dark: '#0091FF', light: '#CCE7FF', ink: '#0073E9' },
+              red:       { DEFAULT: '#FF383C', dark: '#FF4245', light: '#FFD7D8', ink: '#E00005' },
+              green:     { DEFAULT: '#34C759', dark: '#30D158', light: '#D6F4DE', ink: '#217E38' },
               orange:    { DEFAULT: '#FF8D28', dark: '#FF9230', light: '#FFE8D4' },
               yellow:    { DEFAULT: '#FFCC00', dark: '#FFD600', light: '#FFF5CC' },
               purple:    { DEFAULT: '#CB30E0', dark: '#DB34F2', light: '#F5D6F9' },
@@ -42,7 +52,7 @@
             },
             label: {
               primary: '#000000', 'primary-dark': '#FFFFFF',
-              secondary: 'rgba(60,60,67,0.6)', 'secondary-dark': 'rgba(235,235,245,0.6)',
+              secondary: 'rgba(60,60,67,0.75)', 'secondary-dark': 'rgba(235,235,245,0.6)',
               tertiary: 'rgba(60,60,67,0.3)', 'tertiary-dark': 'rgba(235,235,245,0.3)',
             },
             surface: {
@@ -50,7 +60,7 @@
               secondary: '#F2F2F7', 'secondary-dark': '#1C1C1E',
               tertiary: '#FFFFFF', 'tertiary-dark': '#2C2C2E',
             },
-            separator: 'rgba(60,60,67,0.36)',
+            separator: { DEFAULT: 'rgba(60,60,67,0.36)', dark: 'rgba(84,84,88,0.65)' },
           },
           backdropBlur: { ultra: '20px', thin: '24px', regular: '32px', thick: '40px' },
           transitionTimingFunction: {
@@ -58,6 +68,10 @@
             'native-spring': 'cubic-bezier(0.5, 1.6, 0.4, 0.7)',
             'standard':      'cubic-bezier(0.4, 0, 0.2, 1)',
           },
+          keyframes: {
+            'fade-in': { from: { opacity: '0', transform: 'translateY(4px)' }, to: { opacity: '1', transform: 'none' } },
+          },
+          animation: { 'fade-in': 'fade-in 240ms cubic-bezier(0.4, 0, 0.2, 1) both' },
         },
       },
     };
@@ -74,23 +88,23 @@
   </style>
 </head>
 
-<body class="min-h-dvh bg-surface-primary text-label-primary antialiased dark:bg-surface-primary-dark dark:text-label-primary-dark">
+<body class="min-h-dvh bg-surface-primary font-sans text-[17px] text-label-primary antialiased dark:bg-surface-primary-dark dark:text-label-primary-dark">
 
-  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-brand-blue focus:px-3 focus:py-2 focus:text-white">Skip to content</a>
+  <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:start-3 focus:top-3 focus:z-50 focus:rounded-lg focus:bg-brand-blue-ink focus:px-3 focus:py-2 focus:text-white">Skip to content</a>
 
-  <header class="sticky top-0 z-30 border-b border-separator/40 bg-surface-primary/70 backdrop-blur-ultra dark:bg-surface-primary-dark/70">
+  <header class="sticky top-0 z-30 border-b border-separator/40 bg-surface-primary/70 backdrop-blur-ultra dark:border-separator-dark dark:bg-surface-primary-dark/70">
     <div class="mx-auto flex w-full max-w-6xl items-center gap-3 px-4 py-3">
-      <a href="/" class="flex items-center gap-2 font-semibold">
-        <span class="grid h-7 w-7 place-items-center rounded-lg bg-brand-blue text-white">F</span>
+      <a href="/" class="flex min-h-11 items-center gap-2 rounded-lg font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-ink">
+        <span class="grid h-7 w-7 place-items-center rounded-lg bg-brand-blue-ink text-white" aria-hidden="true">S</span>
         <span>sprezzature</span>
       </a>
-      <nav class="ml-auto flex items-center gap-1">
-        <button id="theme-btn" aria-label="Toggle theme" class="grid h-11 w-11 place-items-center rounded-full hover:bg-surface-secondary dark:hover:bg-surface-secondary-dark">
+      <nav aria-label="Main" class="ms-auto flex items-center gap-1">
+        <button id="theme-btn" type="button" aria-label="Dark mode" aria-pressed="false" class="grid h-11 w-11 place-items-center rounded-full hover:bg-surface-secondary focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-ink dark:hover:bg-surface-secondary-dark">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
           </svg>
         </button>
-        <a href="#cta" class="rounded-full bg-brand-blue px-4 py-2 text-[15px] font-semibold text-white hover:opacity-90">Get started</a>
+        <a href="#cta" class="inline-flex min-h-11 items-center rounded-full bg-brand-blue-ink px-4 font-bold text-white hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-ink focus-visible:ring-offset-2 dark:focus-visible:ring-offset-surface-primary-dark">Get started</a>
       </nav>
     </div>
   </header>
@@ -98,71 +112,76 @@
   <main id="main" class="mx-auto w-full max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
 
     <section class="space-y-3">
-      <p class="text-[13px] font-semibold uppercase tracking-wider text-brand-blue">Vanilla JS · Tailwind · Roboto</p>
-      <h1 class="text-4xl font-bold tracking-tight sm:text-5xl">A frontend skill that respects your stack.</h1>
-      <p class="max-w-prose text-[17px] leading-relaxed text-label-secondary dark:text-label-secondary-dark">
-        Use Claude with the <code class="rounded bg-surface-secondary px-1.5 py-0.5 text-[15px] dark:bg-surface-secondary-dark">sprezzature</code> skill to generate production-grade pages, components, and design tokens — without React, Vue, or any framework.
+      <p class="text-[13px] font-bold text-brand-blue-ink dark:text-brand-blue-dark">Vanilla JS · Tailwind · Roboto</p>
+      <h1 class="text-4xl font-bold">A frontend skill that respects your stack.</h1>
+      <p class="max-w-prose leading-relaxed text-label-secondary dark:text-label-secondary-dark">
+        Use Claude with the <code class="rounded bg-surface-secondary px-1.5 py-0.5 font-mono dark:bg-surface-secondary-dark">sprezzature</code> skill to generate production-grade pages, components, and design tokens — without React, Vue, or any framework.
       </p>
       <div id="cta" class="flex flex-wrap gap-3 pt-2">
-        <button id="primary" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-blue px-5 py-3 text-[17px] font-semibold text-white transition-transform duration-100 ease-out hover:opacity-90 active:scale-[0.97] motion-reduce:active:scale-100">
+        <button id="primary" type="button" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-brand-blue-ink px-5 py-3 font-bold text-white transition-transform duration-100 ease-out hover:opacity-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-ink focus-visible:ring-offset-2 active:scale-[0.97] motion-reduce:active:scale-100 dark:focus-visible:ring-offset-surface-primary-dark">
           Try the dialog
         </button>
-        <a href="#cards" class="inline-flex min-h-11 items-center justify-center rounded-full bg-surface-secondary px-5 py-3 text-[17px] font-medium text-label-primary hover:bg-surface-tertiary dark:bg-surface-secondary-dark dark:text-label-primary-dark dark:hover:bg-surface-tertiary-dark">
+        <a href="#cards" class="inline-flex min-h-11 items-center justify-center rounded-full bg-surface-secondary px-5 py-3 text-label-primary hover:bg-surface-tertiary focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-ink dark:bg-surface-secondary-dark dark:text-label-primary-dark dark:hover:bg-surface-tertiary-dark">
           See examples
         </a>
       </div>
     </section>
 
-    <section id="cards" class="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <section id="cards" aria-label="What the skill gives you" class="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
       <article class="rounded-2xl bg-surface-secondary p-5 dark:bg-surface-secondary-dark">
-        <div class="grid h-10 w-10 place-items-center rounded-xl bg-brand-blue/15 text-brand-blue">
+        <div class="grid h-10 w-10 place-items-center rounded-xl bg-brand-blue/15 text-brand-blue-ink dark:text-brand-blue-dark">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
         </div>
-        <h2 class="mt-3 text-[17px] font-semibold">Semantic HTML</h2>
-        <p class="mt-1 text-[15px] text-label-secondary dark:text-label-secondary-dark">Real elements first. ARIA only where no native element fits.</p>
+        <h2 class="mt-3 font-bold">Semantic HTML</h2>
+        <p class="mt-1 text-label-secondary dark:text-label-secondary-dark">Real elements first. ARIA only where no native element fits.</p>
       </article>
       <article class="rounded-2xl bg-surface-secondary p-5 dark:bg-surface-secondary-dark">
-        <div class="grid h-10 w-10 place-items-center rounded-xl bg-brand-green/15 text-brand-green">
+        <div class="grid h-10 w-10 place-items-center rounded-xl bg-brand-green/15 text-brand-green-ink dark:text-brand-green-dark">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
         </div>
-        <h2 class="mt-3 text-[17px] font-semibold">Accessible by default</h2>
-        <p class="mt-1 text-[15px] text-label-secondary dark:text-label-secondary-dark">Focus rings, 44×44 hit areas, reduced-motion honored.</p>
+        <h2 class="mt-3 font-bold">Accessible by default</h2>
+        <p class="mt-1 text-label-secondary dark:text-label-secondary-dark">Focus rings, 44×44 hit areas, reduced-motion honored.</p>
       </article>
       <article class="rounded-2xl bg-surface-secondary p-5 dark:bg-surface-secondary-dark">
-        <div class="grid h-10 w-10 place-items-center rounded-xl bg-brand-purple/15 text-brand-purple">
+        <div class="grid h-10 w-10 place-items-center rounded-xl bg-brand-orange/15 text-label-primary dark:text-brand-orange-dark">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v18M3 12h18"/></svg>
         </div>
-        <h2 class="mt-3 text-[17px] font-semibold">Dark mode peer</h2>
-        <p class="mt-1 text-[15px] text-label-secondary dark:text-label-secondary-dark">Every styled element gets a <code>dark:</code> variant.</p>
+        <h2 class="mt-3 font-bold">Dark mode peer</h2>
+        <p class="mt-1 text-label-secondary dark:text-label-secondary-dark">Every styled element gets a <code class="font-mono">dark:</code> variant.</p>
       </article>
     </section>
 
   </main>
 
-  <dialog id="demo" class="m-auto w-full max-w-sm rounded-2xl bg-surface-primary p-5 text-left backdrop:bg-black/40 dark:bg-surface-primary-dark">
-    <h2 class="text-[17px] font-semibold">Hello from a native &lt;dialog&gt;</h2>
-    <p class="mt-1 text-[15px] text-label-secondary dark:text-label-secondary-dark">Escape closes it. Click outside closes it. Focus is restored.</p>
-    <div class="mt-5 flex justify-end gap-2">
-      <button value="cancel" class="min-h-11 rounded-xl bg-surface-secondary px-4 font-medium text-label-primary dark:bg-surface-secondary-dark dark:text-label-primary-dark">Close</button>
-    </div>
+  <dialog id="demo" aria-labelledby="demo-title" class="m-auto w-full max-w-sm rounded-2xl bg-surface-primary p-5 text-start text-label-primary backdrop:bg-black/40 dark:bg-surface-primary-dark dark:text-label-primary-dark">
+    <h2 id="demo-title" class="font-bold">Hello from a native &lt;dialog&gt;</h2>
+    <p class="mt-1 text-label-secondary dark:text-label-secondary-dark">Escape closes it. Click outside closes it. Focus is restored.</p>
+    <!-- method="dialog": the button closes the dialog and sets returnValue. Without the form it did nothing. -->
+    <form method="dialog" class="mt-5 flex justify-end gap-2">
+      <button value="cancel" class="min-h-11 rounded-xl bg-surface-secondary px-4 text-label-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-ink dark:bg-surface-secondary-dark dark:text-label-primary-dark">Close</button>
+    </form>
   </dialog>
 
   <script type="module">
-    // Theme
+    // Theme. Storage throws in a sandboxed frame or with site data blocked;
+    // unguarded, that one throw stopped the module before the dialog was wired.
     const html = document.documentElement;
     const KEY = 'color-scheme';
-    function applyTheme(mode = localStorage.getItem(KEY) ?? 'auto') {
+    const stored = () => { try { return localStorage.getItem(KEY); } catch { return null; } };
+    const store = (mode) => { try { localStorage.setItem(KEY, mode); } catch { /* not persisted */ } };
+    const themeBtn = document.getElementById('theme-btn');
+    function applyTheme(mode = stored() ?? 'auto') {
       const sys = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
       html.dataset.colorScheme = mode === 'auto' ? sys : mode;
-      localStorage.setItem(KEY, mode);
+      themeBtn.setAttribute('aria-pressed', String(html.dataset.colorScheme === 'dark'));
+      store(mode);
     }
     applyTheme();
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-      if ((localStorage.getItem(KEY) ?? 'auto') === 'auto') applyTheme('auto');
+      if ((stored() ?? 'auto') === 'auto') applyTheme('auto');
     });
-    document.getElementById('theme-btn').addEventListener('click', () => {
-      const cur = html.dataset.colorScheme;
-      applyTheme(cur === 'dark' ? 'light' : 'dark');
+    themeBtn.addEventListener('click', () => {
+      applyTheme(html.dataset.colorScheme === 'dark' ? 'light' : 'dark');
     });
 
     // Dialog

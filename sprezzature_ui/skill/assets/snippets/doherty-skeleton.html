@@ -8,10 +8,9 @@
   ``animate-pulse`` class is gated by ``motion-safe:`` so users with
   reduced-motion preferences see a static placeholder.
 -->
-<ul role="status"
-    aria-label="Loading projects"
-    aria-busy="true"
-    class="space-y-3">
+<div role="status" aria-busy="true">
+<span class="sr-only">Loading projects…</span>
+<ul aria-hidden="true" class="space-y-3">
   <li class="flex items-center gap-3 rounded-2xl bg-surface-secondary p-4 dark:bg-surface-secondary-dark motion-safe:animate-pulse motion-reduce:opacity-70">
     <div class="h-10 w-10 flex-none rounded-xl bg-surface-tertiary dark:bg-surface-tertiary-dark"></div>
     <div class="flex-1 space-y-2">
@@ -33,5 +32,5 @@
       <div class="h-3 w-2/5 rounded bg-surface-tertiary dark:bg-surface-tertiary-dark"></div>
     </div>
   </li>
-  <li class="sr-only">Loading…</li>
 </ul>
+</div>

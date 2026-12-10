@@ -10,7 +10,7 @@ generated chart dark-mode aware — see references/charts-svg.md.
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 260" role="img" aria-labelledby="chart-bar-title chart-bar-desc" class="w-full h-auto chart">
   <title id="chart-bar-title">Active users per day</title>
   <desc id="chart-bar-desc">Bar chart of active users per day, Monday through Sunday. Higher is better — engagement metric, decide per dashboard.</desc>
-  <text x="0" y="20" font-family="Roboto, system-ui, sans-serif" font-size="16" font-weight="600" fill="#000000">Active users per day</text>
+  <text x="0" y="20" font-family="Roboto, system-ui, sans-serif" font-size="16" font-weight="700" fill="#000000">Active users per day</text>
   <text x="0" y="38" font-family="Roboto, system-ui, sans-serif" font-size="12" fill="#3C3C43">↑ higher is better — engagement metric (decide per dashboard)</text>
 
   <!-- baselines only: no top/right spine, no tick marks -->

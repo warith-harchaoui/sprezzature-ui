@@ -139,7 +139,7 @@
       ]]></script>
     </svg>
   </div>
-  <figcaption class="mt-2 text-center text-[13px] text-label-tertiary dark:text-label-tertiary-dark">
+  <figcaption class="mt-2 text-center text-[13px] text-label-secondary dark:text-label-secondary-dark">
     Self-contained — internal fullscreen button, pure-CSS hover tooltip. No page JS needed.
   </figcaption>
 </figure>
@@ -149,9 +149,9 @@
 <figure class="fig-card mx-auto mt-8 max-w-lg rounded-2xl border border-separator bg-surface-primary p-4 dark:border-separator-dark dark:bg-surface-primary-dark"
         data-fs-target>
   <figcaption class="mb-2 flex items-center gap-2">
-    <span class="font-semibold text-label-primary dark:text-label-primary-dark">Quarterly revenue</span>
+    <span class="font-bold text-label-primary dark:text-label-primary-dark">Quarterly revenue</span>
     <button type="button" data-fs aria-label="Toggle fullscreen"
-            class="ml-auto grid h-8 w-8 place-items-center rounded-lg border border-separator text-label-secondary hover:border-brand-blue hover:text-brand-blue dark:border-separator-dark dark:text-label-secondary-dark">
+            class="ms-auto grid h-11 w-11 place-items-center rounded-lg border border-separator text-label-secondary hover:border-brand-blue-ink hover:text-brand-blue-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue-ink dark:border-separator-dark dark:text-label-secondary-dark">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
         <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/>
       </svg>
@@ -210,9 +210,10 @@
       ]]></script>
     </svg>
   </div>
-  <figcaption class="mt-2 text-center text-[13px] text-label-tertiary dark:text-label-tertiary-dark">
+  <!-- A figure takes one figcaption; the card's title row above is it. -->
+  <p class="mt-2 text-center text-[13px] text-label-secondary dark:text-label-secondary-dark">
     Same SVG, inside a managed card: internal layer silenced, rich HTML tooltip + card fullscreen instead.
-  </figcaption>
+  </p>
 </figure>
 
 <!-- Shared cursor tooltip; data-fs-follow → re-homed into the fullscreen element. One per page. -->
