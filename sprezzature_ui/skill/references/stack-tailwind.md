@@ -102,7 +102,7 @@ module.exports = {
         label: {
           primary:        { DEFAULT: '#000000' },
           'primary-dark':   '#FFFFFF',
-          // 75 %, not Apple's 60 %: 60 % gives 3.3:1 on surface.secondary.
+          // 75 %, not the platform's 60 %, which gives 3.3:1 on surface.secondary.
           secondary:      { DEFAULT: 'rgba(60,60,67,0.75)' },
           'secondary-dark': 'rgba(235,235,245,0.6)',
           // Rules, tracks and icons only: 1.7:1 is no colour for text.
