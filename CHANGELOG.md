@@ -9,6 +9,33 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Added
 
 - Every command line ends its `--help` on one line, after a blank one: `⭐️ on GitHub: https://github.com/warith-harchaoui/sprezzature-ui`. A test checks it for each console script. README.md and LISEZMOI.md carry one invitation to star the repository, right after the paragraph that says what the tool does.
+- `sprezzature-ui-i18n-audit --json --fix` prints one JSON object (`written`, `catalog`, `notes`, `findings`); `--json` used to be accepted with `--fix` and ignored.
+- `sprezzature_ui.load_catalog`, the catalogue reader both tools now share.
+- `tests/test_the_shipped_components_work.py`: static guards for each defect class below, and a byte-for-byte check that `assets/` and `references/` equal the copies shipped under `sprezzature_ui/skill/`.
+
+### Fixed
+
+- **The shipped components work once copied** (found by rendering each one in headless Chrome at 375 and 1280 px, light and dark, left-to-right and right-to-left):
+  - the dialog buttons of the starter page and of `modal.html` sat outside `<form method="dialog">` and did nothing;
+  - `theme-toggle.html` imported `./theme.js`, which never shipped, so its module died on line one; the wiring now carries its own `applyTheme`, a roving tabindex, and arrows that follow the reading direction;
+  - the switch knob in `form-field.html` carried `peer-checked:` without being a sibling of the peer and never moved;
+  - the navigation bar overflowed a 375 px screen by 40 px;
+  - the IBAN field offered a number pad for a value that starts with letters, and its `maxlength="34"` ignored the spaces the formatter adds;
+  - `separator-dark`, `surface-quaternary` and `animate-in fade-in` named no token and compiled to nothing;
+  - an unguarded `localStorage` stopped a whole module where storage is refused;
+  - the starter page asked the server for a `/favicon.svg` nothing ships.
+- **Contrast**: white on brand blue is 3.52:1 and the secondary label 3.3:1. Filled buttons use the new `ink` tones (blue `#0073E9`, the deraison.ai button blue, red `#E00005`, green `#217E38`); `label.secondary` is 75 % opaque; `label.tertiary` no longer colours text.
+- **Type**: Roboto at two weights (400, 700) and three sizes (13, 17, 36 px), no spaced capitals, in the components, the starter page, the charts and every code sample of the references.
+- Right-to-left: logical classes (`ms-`, `start-`, `text-start`, `border-e`) throughout; `aria-current` on the current tab; 44 px targets; a visible focus ring on every control; one `figcaption` per figure; the inherited "F" logo reads "S".
+- **i18n catalogue**: `no` (Norwegian) loaded as the boolean `False` under YAML 1.1, a message id `404:` as an integer, and both crashed the compile; a catalogue holding a list, or `gui:` with nothing under it, crashed `--fix`. One reader now handles all of them and names the file in a one-line error.
+- `--fix` wrote JavaScript escapes (`\n`, `\u00e9`) into the catalogue as backslashes and letters; they are decoded.
+- Hebrew, Persian, Urdu and a dozen more locale codes are recognised as translation-table keys.
+- The emitted `i18n.js` reads `fr` for a page in `fr-CA` instead of falling back to the source locale, and a missing `i18n.json` says its name instead of "Unexpected token <".
+- `POST /v1/i18n-audit` answers 200 on a NUL byte in Python source (a `ValueError` on 3.10 and 3.11) and on nesting deep enough to raise `RecursionError`, and refuses a `source` above 2,000,000 characters with 413.
+
+### Removed
+
+- `assets/.DS_Store` from the repository.
 
 ## [1.3.1] — 2026-11-19
 
