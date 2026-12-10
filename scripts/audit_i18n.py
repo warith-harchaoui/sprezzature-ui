@@ -92,12 +92,23 @@ _JS_NAMED_TABLE = re.compile(
     re.IGNORECASE,
 )
 
+#: The locale codes the audit recognises as keys of a translation table.
+#: Hebrew, Persian and Urdu were missing, so a right-to-left table keyed
+#: ``{ en: …, he: … }`` held one known code and passed. Left out on purpose:
+#: ``id`` and ``no`` and ``is`` (an id, a number and a flag far more often than
+#: Indonesian, Norwegian and Icelandic), ``th`` and ``tr`` (table cells and
+#: rows in markup builders).
+_LOCALE_CODES: frozenset[str] = frozenset(
+    "en fr es de it pt nl ja zh ko ru ar hi "
+    "he fa ur pl sv da fi nb cs el uk vi ro hu bg hr sk ca bn".split()
+)
+
 #: An object literal whose keys are locale codes mapping to string/object
 #: values — e.g. ``{ en: "Save", fr: "Enregistrer" }`` — regardless of the
 #: variable name. We require at least TWO distinct locale keys so a lone
 #: ``{ en: ... }`` config object is not mistaken for a catalog.
 _LOCALE_KEY = re.compile(
-    r"""["']?\b(en|fr|es|de|it|pt|nl|ja|zh|ko|ru|ar|hi)\b["']?\s*:\s*["'{]""",
+    r"""["']?\b(""" + "|".join(sorted(_LOCALE_CODES)) + r""")\b["']?\s*:\s*["'{]""",
     re.IGNORECASE,
 )
 
@@ -107,6 +118,18 @@ _LOCALE_KEY = re.compile(
 #: string templates (e.g. ``PAGE_TEMPLATE``) that are NOT prompts, so it is
 #: excluded to keep the rule precise (prompts are ~always named ``*PROMPT*``).
 _PY_PROMPT_NAME = re.compile(r"(PROMPT|INSTRUCTION)", re.IGNORECASE)
+
+#: What ``ast.parse`` raises on source it cannot read. SyntaxError alone was
+#: the 3.12 behaviour for a NUL byte; on 3.10 and 3.11, the floor this package
+#: promises, the same file raises ValueError, and a deeply nested expression
+#: raises RecursionError or MemoryError on any version. Each one turned a
+#: posted file into a 500 from the HTTP surface.
+_UNPARSEABLE: tuple[type[BaseException], ...] = (
+    SyntaxError,
+    ValueError,
+    RecursionError,
+    MemoryError,
+)
 
 #: The key naming the locale a prompt was engineered and tested in. Same
 #: spelling as :mod:`i18n_make`, because a string extracted here has to be
@@ -226,7 +249,7 @@ def audit_py(path: Path) -> list[dict[str, Any]]:
     findings: list[dict[str, Any]] = []
     try:
         tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
-    except SyntaxError:
+    except _UNPARSEABLE:
         # Not valid Python (a template, a fragment) — nothing to audit.
         return findings
 
@@ -307,12 +330,35 @@ _JS_ENTRY_ID = re.compile(r"""^\s*["']?(?P<id>[\w.\-]+)["']?\s*:\s*\{""")
 #: filed under the last message of the table.
 _JS_ENTRY_CLOSE = re.compile(r"^\s*\}")
 
-#: The locale codes :data:`_LOCALE_KEY` recognises, on their own. Needed
-#: because ``en: {`` matches :data:`_JS_ENTRY_ID` exactly as well as
-#: ``"app.title": {`` does: a locale mapping to an object is a plural entry,
-#: not the header of a new message. Without this check the line was read as a
-#: header and skipped, so a plural table was dropped without a word.
-_LOCALE_CODES: frozenset[str] = frozenset("en fr es de it pt nl ja zh ko ru ar hi".split())
+#: One escape sequence inside a JS string literal.
+_JS_ESCAPE = re.compile(r"\\(u\{[0-9A-Fa-f]+\}|u[0-9A-Fa-f]{4}|x[0-9A-Fa-f]{2}|.)", re.S)
+
+#: The single-character escapes JavaScript defines; any other ``\c`` is ``c``.
+_JS_SIMPLE = {"n": "\n", "t": "\t", "r": "\r", "b": "\b", "f": "\f", "v": "\v", "0": "\0"}
+
+
+def _js_unescape(text: str) -> str:
+    """The string a JS literal's source text stands for.
+
+    Only ``\\"`` and ``\\'`` were undone, so ``"Line\\nbreak"`` and
+    ``"caf\\u00e9"`` reached the catalogue as a backslash and letters: the
+    catalogue then held a different text from the one the page displayed.
+    """
+
+    def one(match: re.Match[str]) -> str:
+        body = match.group(1)
+        try:
+            if body.startswith("u{"):
+                return chr(int(body[2:-1], 16))
+            if body[0] in "ux" and len(body) > 1:
+                return chr(int(body[1:], 16))
+        except ValueError:  # \\u{110000}: beyond Unicode, left as written
+            return match.group(0)
+        return _JS_SIMPLE.get(body, body)
+
+    decoded = _JS_ESCAPE.sub(one, text)
+    # "\\uD83D\\uDE00" is one emoji written as a UTF-16 pair; join the halves.
+    return decoded.encode("utf-16", "surrogatepass").decode("utf-16", "replace")
 
 
 def _primary(locale: str) -> str:
@@ -345,7 +391,7 @@ def extract_py(path: Path) -> list[tuple[str, str, int]]:
     """
     try:
         tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
-    except SyntaxError:
+    except _UNPARSEABLE:
         return []
 
     found: list[tuple[str, str, int]] = []
@@ -424,8 +470,8 @@ def extract_js(path: Path) -> tuple[dict[str, dict[str, str]], list[int]]:
             # table on the same line would otherwise claim the same message.
             bucket = current_id or f"{path.stem}.line{number}"
             for match in pairs:
-                entries.setdefault(bucket, {})[match.group("locale").lower()] = (
-                    match.group("text").replace('\\"', '"').replace("\\'", "'")
+                entries.setdefault(bucket, {})[match.group("locale").lower()] = _js_unescape(
+                    match.group("text")
                 )
 
         # `{count}` inside a string must not read as the end of the entry, so
@@ -469,9 +515,14 @@ def fix(paths: list[Path], catalog: Path) -> tuple[int, list[str]]:
             "of this package: reinstall with pip install sprezzature-ui"
         ]
 
+    from i18n_make import load_catalog
+
     data: dict[str, Any] = {}
     if catalog.is_file():
-        data = yaml.safe_load(catalog.read_text(encoding="utf-8")) or {}
+        # The make half's reader, not a second one: a catalogue holding
+        # `gui:` with nothing under it loaded as None here, and the first
+        # `id in gui` raised TypeError.
+        data = load_catalog(catalog)
     locales: list[str] = list(data.get("locales") or ["en"])
     source = locales[0]
     gui: dict[str, Any] = data.setdefault("gui", {})

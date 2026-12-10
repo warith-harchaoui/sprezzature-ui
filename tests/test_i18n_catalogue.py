@@ -57,6 +57,8 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 _HARNESS = """
 import { readFileSync } from "node:fs";
 globalThis.fetch = async (url) => ({
+  ok: true,
+  status: 200,
   json: async () => JSON.parse(readFileSync(new URL(url), "utf-8")),
 });
 globalThis.document = { documentElement: { getAttribute: () => null } };
@@ -304,3 +306,34 @@ def test_the_starter_catalogue_shows_both_shapes() -> None:
     assert placeholder, "no named-placeholder entry in the starter catalogue"
     for key in plural:
         assert set(gui[key]["en"]) <= set(i18n_make.PLURAL_CATEGORIES)
+
+
+# ── Lookups the emitted runtime used to get wrong ──────────────────────────
+
+
+def test_a_regional_tag_reads_its_language(project: Path) -> None:
+    """``<html lang="fr-CA">`` with a catalogue keyed ``fr`` is French.
+
+    The lookup tried the full tag and then the source locale, so every
+    regional tag got English.
+    """
+    assert _js(project, 'm.t("action.save", null, "fr-CA")') == "Enregistrer"
+
+
+def test_a_missing_catalogue_names_itself(tmp_path: Path) -> None:
+    """A 404 from fetch says which file and which command, not "Unexpected token <"."""
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node is not on PATH")
+    loader = i18n_make.emit_loader(tmp_path / "locales" / "i18n.yaml")
+    script = (
+        'globalThis.fetch = async () => ({ ok: false, status: 404, '
+        'json: async () => { throw new SyntaxError("Unexpected token <"); } });\n'
+        'globalThis.document = { documentElement: { getAttribute: () => null } };\n'
+        f'const m = await import("file://{loader}");\n'
+        'try { await m.initI18n("en"); } catch (e) { process.stdout.write(e.message); }\n'
+    )
+    proc = subprocess.run(
+        [node, "--input-type=module", "-e", script], capture_output=True, text=True
+    )
+    assert "404" in proc.stdout and "i18n.json" in proc.stdout, proc.stdout + proc.stderr

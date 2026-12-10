@@ -105,6 +105,7 @@ Author
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -170,7 +171,13 @@ let LOCALE = "en";
 // Fetch the compiled catalog once. Call before the first t(); returns the
 // catalog so callers can also read prompts (CATALOG.prompts[id][locale]).
 export async function initI18n(locale) {
-  const res = await fetch(new URL("./i18n.json", import.meta.url));
+  const url = new URL("./i18n.json", import.meta.url);
+  const res = await fetch(url);
+  // A missing catalogue answers 404 with an HTML page, and res.json() then
+  // fails with "Unexpected token <", which names neither the file nor the fix.
+  if (!res.ok) {
+    throw new Error(`i18n: ${url} answered ${res.status}. Run sprezzature-ui-i18n-make --compile.`);
+  }
   CATALOG = await res.json();
   LOCALE = locale
     || document.documentElement.getAttribute("lang")
@@ -201,10 +208,18 @@ function plural(forms, count, locale) {
 // Translate a GUI message id. `params` fills {placeholders}; a `count` in it
 // also selects the plural form when the entry has one. Falls back to the source
 // locale, then the id itself, so a missing key degrades visibly.
+// Own keys only: CATALOG.gui["constructor"] is a function inherited from
+// Object.prototype, not a message, and an id like that must fall back to itself.
+const own = (object, key) =>
+  object && Object.prototype.hasOwnProperty.call(object, key) ? object[key] : undefined;
+
 export function t(id, params = null, locale = LOCALE) {
-  const entry = (CATALOG.gui && CATALOG.gui[id]) || {};
+  const entry = own(CATALOG.gui, id) || {};
   const src = (CATALOG.locales && CATALOG.locales[0]) || "en";
-  const value = entry[locale] ?? entry[src];
+  // <html lang="fr-CA"> with a catalogue keyed "fr" is French, not the source
+  // locale: try the full tag, then its language, then the source.
+  const language = String(locale).split("-")[0];
+  const value = own(entry, locale) ?? own(entry, language) ?? own(entry, src);
   if (value === undefined) return id;
   const text = typeof value === "string"
     ? value
@@ -217,7 +232,7 @@ export function t(id, params = null, locale = LOCALE) {
 // is a silent and expensive failure. A locale with no entry gets the validated
 // text, and the caller is told which locale it actually got.
 export function prompt(id, locale = LOCALE) {
-  const entry = (CATALOG.prompts && CATALOG.prompts[id]) || null;
+  const entry = own(CATALOG.prompts, id) || null;
   if (!entry) {
     throw new Error(`i18n: no prompt "${id}" in the catalog`);
   }
@@ -228,7 +243,7 @@ export function prompt(id, locale = LOCALE) {
       `A prompt without a language it was tested in has no safe fallback.`
     );
   }
-  const asked = entry[locale];
+  const asked = own(entry, locale);
   const used = asked === undefined ? validated : locale;
   return {
     id,
@@ -365,6 +380,95 @@ def locales(directory=None):
 '''
 
 
+class _CatalogLoader(yaml.SafeLoader):
+    """PyYAML's safe loader, minus the YAML 1.1 words that become booleans.
+
+    YAML 1.1 reads ``no``, ``yes``, ``on`` and ``off`` as booleans, and ``no``
+    is the code for Norwegian. ``locales: [en, no]`` loaded as
+    ``["en", False]``, an entry ``no: Lagre`` got the key ``False``, and the
+    compile died on sorting a bool against a string. Only ``true`` and
+    ``false`` stay booleans here, as in YAML 1.2.
+    """
+
+
+_CatalogLoader.yaml_implicit_resolvers = {
+    first: [(tag, regexp) for tag, regexp in resolvers if tag != "tag:yaml.org,2002:bool"]
+    for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
+}
+for _first in "tTfF":
+    _CatalogLoader.add_implicit_resolver(
+        "tag:yaml.org,2002:bool",
+        re.compile(r"^(?:true|True|TRUE|false|False|FALSE)$"),
+        [_first],
+    )
+
+
+def _string_keys(node: Any) -> Any:
+    """`node` with every mapping key turned into the string JSON makes of it.
+
+    A message id written ``404:`` loads as the integer 404, and ``json.dumps``
+    with ``sort_keys`` refuses to order an int against a string. JSON keys are
+    strings anyway: the conversion only happens earlier, and on purpose.
+    """
+    if isinstance(node, dict):
+        return {
+            (json.dumps(key) if isinstance(key, bool) or key is None else str(key)): _string_keys(
+                value
+            )
+            for key, value in node.items()
+        }
+    if isinstance(node, list):
+        return [_string_keys(item) for item in node]
+    return node
+
+
+def load_catalog(catalog: Path) -> dict[str, Any]:
+    """Read ``locales/i18n.yaml`` into a mapping both runtimes can use.
+
+    Parameters
+    ----------
+    catalog : pathlib.Path
+        The YAML catalogue. An empty file reads as an empty catalogue.
+
+    Returns
+    -------
+    dict
+        Every key a string; ``locales`` a list, ``gui`` and ``prompts``
+        mappings, whenever they are present.
+
+    Raises
+    ------
+    SystemExit
+        With one line naming the file and its fault, when the YAML does not
+        parse or a section has the wrong shape. A traceback from deep inside
+        ``json`` gives a person nothing to act on.
+    """
+    try:
+        data = yaml.load(catalog.read_text(encoding="utf-8"), Loader=_CatalogLoader)  # noqa: S506
+    except yaml.YAMLError as exc:
+        sys.exit(f"{catalog}: not valid YAML ({exc})")
+    if data is None:
+        return {}
+    if not isinstance(data, dict):
+        sys.exit(
+            f"{catalog}: the catalogue is a mapping with locales:, gui: and "
+            f"prompts:, and this file holds a {type(data).__name__}"
+        )
+    data = _string_keys(data)
+    for section, kind in (("locales", list), ("gui", dict), ("prompts", dict)):
+        if section in data and data[section] is None:
+            # `gui:` with nothing under it is an empty section, not an error.
+            data[section] = kind()
+        elif section in data and not isinstance(data[section], kind):
+            sys.exit(
+                f"{catalog}: `{section}:` takes a {'list' if kind is list else 'mapping'}, "
+                f"and here it holds a {type(data[section]).__name__}"
+            )
+    if "locales" in data:
+        data["locales"] = [str(code) for code in data["locales"]]
+    return data
+
+
 def scaffold(catalog: Path) -> bool:
     """Create ``locales/i18n.yaml`` with the starter catalog if it is absent.
 
@@ -466,7 +570,7 @@ def compile_json(catalog: Path) -> Path:
     """
     if not catalog.exists():
         sys.exit(f"No catalog at {catalog}. Run with --init first.")
-    data = yaml.safe_load(catalog.read_text(encoding="utf-8")) or {}
+    data = load_catalog(catalog)
     problems = check_prompts(data)
     if problems:
         sys.exit("\n".join(f"{catalog}: {message}" for message in problems))
