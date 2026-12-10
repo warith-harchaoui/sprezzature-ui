@@ -21,9 +21,10 @@ rather than reasoned about.
 Why the package stops there
 ---------------------------
 Writing a component is the model's work, guided by `SKILL.md`. No HTTP route
-can carry it, and offering one would be the forced surface the house contract
-(`SURFACES.md`) exists to prevent. The exemption is declared there by name,
-with this as the reason.
+can carry it, so the HTTP surface (`sprezzature_ui.api`) serves the i18n audit
+alone: source in, findings out. The rest of the skill ships as markup under
+`sprezzature_ui/skill/assets/`, checked by the test suite for what a browser
+would do with it.
 
 Author
 ------
@@ -54,6 +55,7 @@ _EXPORTS: dict[str, str] = {
     "compile_json": "i18n_make",
     "emit_loader": "i18n_make",
     "emit_python": "i18n_make",
+    "load_catalog": "i18n_make",
 }
 
 

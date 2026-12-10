@@ -5,7 +5,8 @@ Two routes, and the narrowness is the point rather than an omission. This
 brick's main job is writing interfaces, and that is the model's work guided
 by ``SKILL.md``: no HTTP route can carry "make this dashboard legible", and
 offering one would be the forced surface the house contract (``SURFACES.md``)
-exists to prevent. The exemption is declared there by name.
+exists to prevent. The API exemption once declared there was removed when
+this route arrived; the narrowness is stated here instead.
 
 What *can* cross a network boundary is the i18n audit: source in, findings
 out. So that is what is here.

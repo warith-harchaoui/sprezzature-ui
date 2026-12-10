@@ -679,6 +679,17 @@ def _build() -> click.Command:
             # clean file would lift strings nobody said were translatable.
             offending = sorted({Path(fd["path"]) for fd in findings})
             written, notes = fix(offending, Path(catalog))
+            if as_json:
+                # --json used to be accepted with --fix and then ignored: the
+                # caller asked for something a parser could read and got prose.
+                json.dump(
+                    {"written": written, "catalog": catalog, "notes": notes, "findings": findings},
+                    sys.stdout,
+                    indent=2,
+                    ensure_ascii=False,
+                )
+                sys.stdout.write("\n")
+                return 0 if not findings else 1
             for note in notes:
                 print(note)
             print()

@@ -92,3 +92,21 @@ def test_fix_keeps_norwegian_a_string_on_the_way_back(tmp_path: Path) -> None:
     audit_i18n.fix([js], catalog)
     data = json.loads(i18n_make.compile_json(catalog).read_text(encoding="utf-8"))
     assert data["locales"] == ["en", "no"]
+
+
+def test_json_is_honoured_with_fix(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """``--json --fix`` printed prose: an option accepted and then ignored."""
+    js = tmp_path / "app.js"
+    js.write_text('const i18n = { en: "Save", fr: "Enregistrer" };\n', encoding="utf-8")
+    catalog = tmp_path / "locales" / "i18n.yaml"
+    code = audit_i18n.main(["--json", "--fix", "--catalog", str(catalog), str(js)])
+    report = json.loads(capsys.readouterr().out)
+    assert code == 1
+    assert report["written"] == 1
+    assert report["findings"][0]["rule"] == "I18N001"
+
+
+def test_the_reader_is_part_of_the_library() -> None:
+    import sprezzature_ui
+
+    assert callable(sprezzature_ui.load_catalog)

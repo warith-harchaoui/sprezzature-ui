@@ -101,7 +101,8 @@ les chaînes restent dans le code tant que l'auteur ne les a pas remplacées.
 Une chaîne sans identifiant de message propre est rangée sous
 `<fichier>.line<N>`. Une langue dont il ne sait pas lire la valeur (un objet de
 pluriels, une valeur construite par du code) est nommée dans la sortie, pour
-être déplacée à la main.
+être déplacée à la main. Avec `--json`, le rapport est un seul objet JSON qui
+porte `written`, `catalog`, `notes` et `findings`.
 
 `sprezzature-ui-i18n-make` enchaîne quatre étapes par défaut. `--init`,
 `--compile`, `--emit-loader` et `--emit-python` n'en lancent chacun qu'une.
@@ -154,6 +155,8 @@ route rend `findings_total` et `findings`, avec votre nom de fichier dans
 chaque `path`. Ce nom est seulement renvoyé : il ne devient jamais un chemin
 sur le serveur. `GET /health` rend l'état et la version. `/` redirige vers
 `/docs`.
+Un `source` de plus de 2 000 000 caractères est refusé avec un 413 ; un fichier
+de cette taille passe par la ligne de commande.
 
 ### Par MCP
 

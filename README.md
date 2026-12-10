@@ -96,7 +96,8 @@ to paste in its place. It does not rewrite the call site, and it still exits
 1, because the strings are still in the code until the author replaces them.
 A string with no message id of its own is filed under `<file>.line<N>`. A
 locale whose value it cannot read (a plural object, a value built by code) is
-named in the output, for a hand to move.
+named in the output, for a hand to move. With `--json`, the report is one JSON
+object holding `written`, `catalog`, `notes` and `findings`.
 
 `sprezzature-ui-i18n-make` runs four steps by default. `--init`, `--compile`,
 `--emit-loader` and `--emit-python` each run one step alone. `--dir` points
@@ -145,6 +146,8 @@ curl -s localhost:8000/v1/i18n-audit -H 'Content-Type: application/json' \
 (default `app.js`, whose extension decides which rule runs). It returns
 `findings_total` and `findings`, with your filename in each `path`. The name
 is only reported back: it never becomes a path on the server.
+A `source` longer than 2,000,000 characters is refused with 413; audit a file
+that large with the command line.
 `GET /health` returns the status and the version. `/` redirects to `/docs`.
 
 ### Over MCP
