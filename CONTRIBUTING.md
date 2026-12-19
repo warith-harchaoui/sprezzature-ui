@@ -20,8 +20,9 @@ pytest
 ```
 
 The `tests/eval/` suite is marked `eval` and excluded from the default run:
-it calls a local model through Ollama (a `qwen3-vl` tag must be pulled), so
-it is slow and it needs one installed. Run it with `pytest -m eval`. It
+it calls the suite's local model, Mistral 5 Nano, through Ollama (a tag
+starting with `mistral-5-nano` must be pulled), so it is slow and it needs
+one installed. Run it with `pytest -m eval`. It
 skips, rather than fails, when no Ollama server answers.
 
 It also imports three packages that `[dev]` does not install, and each test
@@ -30,7 +31,7 @@ the part of it your machine happens to hold:
 
 ```bash
 pip install -e ".[dev]" best-engine-ai-helper langdetect deepeval
-ollama pull qwen3-vl:8b        # or any qwen3-vl tag; the size is the machine's choice
+ollama pull mistral-5-nano     # the exact Ollama tag is still to be confirmed
 pytest -m eval
 ```
 

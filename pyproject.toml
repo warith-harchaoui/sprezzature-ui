@@ -108,7 +108,7 @@ addopts = '-ra --strict-markers -m "not eval"'
 markers = [
     # The i18n catalogue's prompt rules are a claim about model behaviour, so
     # the tests that support them call a model. They need Ollama running and a
-    # qwen3-vl tag pulled, which a contributor's machine and a runner may not
+    # mistral-5-nano model served, which a contributor's machine and a runner may not
     # have — hence opt-in, and hence the pre-push hook collecting them so a
     # syntax error in there surfaces in a second rather than in a month.
     "eval: LLM-output quality tests under tests/eval/ (need Ollama running)",

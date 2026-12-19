@@ -15,9 +15,9 @@ session's.
 Two things worth knowing before reading the tests:
 
 **One model, named once.** The house rule is a single authorised VLM,
-``qwen3-vl``, and every call in this suite routes through
+``mistral-5-nano``, and every call in this suite routes through
 ``best_engine_ai_helper.llm.chat`` like every other call in the project. The tag
-is resolved from what Ollama actually holds, matched on the ``qwen3-vl`` prefix,
+is resolved from what Ollama actually holds, matched on the ``mistral-5-nano`` prefix,
 so a 4b on a laptop and an 8b on a workstation both work and neither is
 hardcoded.
 
@@ -49,7 +49,7 @@ _REPO_ROOT = Path(__file__).resolve().parent.parent.parent
 
 #: The one authorised VLM family. A tag is accepted when it starts with this,
 #: so the size suffix is the machine's business.
-MODEL_PREFIX = "qwen3-vl"
+MODEL_PREFIX = "mistral-5-nano"
 
 # Module-level cache so the daemon is probed at most once per session. The
 # sentinel distinguishes "not asked yet" from "asked, nothing there".
@@ -98,7 +98,7 @@ def ollama_available() -> dict:
 
 @pytest.fixture(scope="session")
 def text_model(ollama_available: dict) -> str:
-    """The pulled ``qwen3-vl`` tag to use, or a skip naming what to pull.
+    """The pulled ``mistral-5-nano`` tag to use, or a skip naming what to pull.
 
     Resolved rather than hardcoded: ``best_engine_ai_helper`` defaults to a tag
     this machine may not hold, and a test that fails on that is reporting the

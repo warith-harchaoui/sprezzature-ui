@@ -59,7 +59,7 @@
 
 ## AI-drafted alt text
 
-When the author has not supplied `alt`, the skill drafts it with a **local vision model running on Ollama** (`qwen3-vl:8b`). Local-only: nothing leaves the machine. Runtime is Python 3.10 to 3.13.
+When the author has not supplied `alt`, the skill drafts it with a **local vision model** (`mistral-5-nano`, Mistral 5 Nano) on any server that speaks the OpenAI API: llama.cpp's `llama-server`, or Ollama. Local-only, nothing leaves the machine. Runtime is Python 3.10 to 3.13.
 
 Install once (cross-platform):
 
