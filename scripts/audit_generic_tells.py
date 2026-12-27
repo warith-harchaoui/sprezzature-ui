@@ -602,7 +602,7 @@ def _positive_spacing(value: str | None) -> bool:
     if value.startswith("tracking-"):
         return True  # only the positive Tailwind names reach here
     match = re.match(r"^\s*(\d*\.?\d+)\s*(em|rem|px|pt|ch)?", value)
-    return bool(match) and float(match.group(1)) > 0
+    return match is not None and float(match.group(1)) > 0
 
 
 def _is_all_caps(text: str) -> bool:
@@ -895,7 +895,7 @@ def _entrance(node: Node, sheet: Stylesheet) -> str | None:
 
 def _rule_entrance(root: Node, sheet: Stylesheet, path: str) -> list[dict[str, Any]]:
     """TELL009: one entrance animation repeated on three or more sections."""
-    effects = Counter()
+    effects: Counter[str] = Counter()
     first: dict[str, Node] = {}
     for node in root.walk():
         if node.tag == "section":
