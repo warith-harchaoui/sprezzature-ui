@@ -29,6 +29,7 @@ le contraire.
 |---|---|
 | `sprezzature-ui-i18n-audit` | **audit.** Trouve les tables de traduction noyées dans du JavaScript ou du HTML (règle `I18N001`) et les prompts de LLM (large language model, une IA qui lit et écrit du texte, comme celle derrière ChatGPT) incrustés dans du Python (règle `I18N002`). Les deux ont leur place dans `locales/i18n.yaml`. Avec `--fix`, déplace dans ce catalogue ce qu'il sait lire. L'audit lui-même n'importe que la bibliothèque standard. |
 | `sprezzature-ui-i18n-make` | **fabrique.** Échafaude `locales/i18n.yaml`, le compile en `locales/i18n.json`, et émet deux chargeurs : `locales/i18n.js` pour le navigateur et `locales/i18n_prompts.py` pour Python. |
+| `sprezzature-ui-audit-tells` | **audit.** Trouve les tics des pages générées : surtitres en capitales espacées au-dessus de la plupart des titres, métadonnées « A · B · C », libellés « MOT — fragment », flèche ajoutée au texte d'un lien, quasi-noir teinté, mot unique mis en valeur dans un titre, marqueurs 01/02/03 hors d'une `<ol>`, cartes identiques arrondies et ombrées, même animation d'entrée sur chaque section (règles `TELL001` à `TELL009`). Chaque constat donne sa ligne et sa correction en une ligne. `--fix` retire la flèche finale d'un lien et remplace un quasi-noir de texte par le jeton de texte de la page. |
 | `sprezzature-ui-skill` | **skill.** Dit si la copie du skill de ce paquet que lit un agent est à jour avec celle que `pip` a installée ; `--install` la copie dans `~/.claude/skills/sprezzature-ui` (`--agent opencode` pour `~/.opencode/skills`), `--path` affiche où elle se trouve. |
 
 Une seule porte d'entrée sur les deux, écrite en click, sous deux noms :
@@ -48,13 +49,13 @@ qu'un script ou un crochet de pré-commit doit appeler.
 
 | Surface | Point d'entrée | Ce qu'elle expose |
 |---|---|---|
-| Bibliothèque | `from sprezzature_ui import …` | `audit_js`, `audit_py`, `audit_path`, `gather`, `scaffold`, `compile_json`, `emit_loader`, `emit_python`, et `skill_path()`, le dossier du skill livré |
-| CLI (command-line interface, un programme qu'on lance en tapant une commande dans un terminal), en click | `sprezzature-ui`, `make-ui`, `sprezzature-ui-i18n-audit`, `sprezzature-ui-i18n-make`, `sprezzature-ui-skill` | les deux outils, et le contrôle du skill |
-| HTTP, par une API (application programming interface, les routes qu'un programme appelle) en FastAPI | `uvicorn sprezzature_ui.api:app`, ou le `Dockerfile` et le `docker-compose.yml` (qui servent aussi `/mcp`) | `GET /health`, `POST /v1/i18n-audit` |
-| MCP (Model Context Protocol, le protocole par lequel les agents IA appellent des outils en français), par fastapi-mcp | `sprezzature-ui-mcp` | les outils `health` et `audit_i18n`, sur `/mcp` |
+| Bibliothèque | `from sprezzature_ui import …` | `audit_js`, `audit_py`, `audit_path`, `gather`, `audit_tells`, `audit_tells_html`, `fix_tells`, `count_by_rule`, `scaffold`, `compile_json`, `emit_loader`, `emit_python` et `skill_path()`, le dossier du skill livré |
+| CLI (command-line interface, un programme qu'on lance en tapant une commande dans un terminal), en click | `sprezzature-ui`, `make-ui`, `sprezzature-ui-i18n-audit`, `sprezzature-ui-i18n-make`, `sprezzature-ui-audit-tells`, `sprezzature-ui-skill` | les trois outils, plus le contrôle du skill |
+| HTTP, par une API (application programming interface, les routes qu'un programme appelle) en FastAPI | `uvicorn sprezzature_ui.api:app`, ou le `Dockerfile` et le `docker-compose.yml` (qui servent aussi `/mcp`) | `GET /health`, `POST /v1/i18n-audit`, `POST /v1/audit-tells` |
+| MCP (Model Context Protocol, le protocole par lequel les agents IA appellent des outils en français), par fastapi-mcp | `sprezzature-ui-mcp` | les outils `health`, `audit_i18n` et `audit_tells`, sur `/mcp` |
 | Skill | [`sprezzature_ui/skill/`](https://github.com/warith-harchaoui/sprezzature-ui/tree/main/sprezzature_ui/skill), dans le paquet ; `sprezzature-ui-skill --install` le pose là où l'agent lit | `SKILL.md`, ses `references/` et ses `assets/` : la prose de design, plus les deux commandes |
 
-Seul l'audit franchit une frontière réseau. L'outil de fabrication écrit des
+Seuls les deux audits franchissent une frontière réseau. L'outil de fabrication écrit des
 fichiers dans un projet : il n'a donc ni route ni outil MCP.
 
 ## Pourquoi ça compte plus tôt qu'on ne croit
@@ -213,6 +214,20 @@ Il lit le JavaScript et le HTML ligne par ligne, et le Python par son AST
 ni si une chaîne est seulement visible de l'utilisateur. « 0 findings » veut
 dire qu'aucune des deux formes n'a été trouvée, pas que l'interface est prête
 à livrer.
+
+## Ce que l'audit des tics voit
+
+```bash
+sprezzature-ui-audit-tells web/            # sortie 1 au premier constat
+sprezzature-ui audit-tells web/ --json     # constats en tableau JSON
+sprezzature-ui-audit-tells web/ --fix      # flèches retirées, jetons de texte posés
+```
+
+L'audit lit le HTML avec l'analyseur de la bibliothèque standard, puis les feuilles CSS locales que la page lie. Chaque
+règle cherche une répétition ou la forme exacte du gabarit, pas le procédé seul : un surtitre isolé ne déclenche rien, une
+frise chronologique en `<ol>` numérotée 01/02/03 non plus. La table des neuf règles se trouve dans
+[`references/design-method.md`](https://github.com/warith-harchaoui/sprezzature-ui/blob/main/references/design-method.md).
+`--fix` laisse intactes la mise en page comme les feuilles liées.
 
 ## La moitié design
 

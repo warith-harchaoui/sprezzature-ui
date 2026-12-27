@@ -28,4 +28,9 @@ TOOLS: dict[str, tuple[str, str]] = {
         "i18n_make",
         "Scaffold that catalogue, compile it to JSON, and emit the two loaders that read it.",
     ),
+    "audit-tells": (
+        "audit_generic_tells",
+        "Find the template chrome that marks a page as generated: eyebrows, dotted "
+        "meta, arrows on links, near-black, card kits. Each finding names its fix.",
+    ),
 }

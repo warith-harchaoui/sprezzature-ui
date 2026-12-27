@@ -27,6 +27,7 @@ otherwise.
 |---|---|
 | `sprezzature-ui-i18n-audit` | **audit.** Finds translation tables embedded in JavaScript or HTML (rule `I18N001`) and LLM (large language model, an AI that reads and writes text, like the one behind ChatGPT) prompts inlined in Python (rule `I18N002`). Both belong in `locales/i18n.yaml`. With `--fix`, moves what it can read into that catalogue. The audit itself imports only the standard library. |
 | `sprezzature-ui-i18n-make` | **make.** Scaffolds `locales/i18n.yaml`, compiles it to `locales/i18n.json`, and emits two loaders: `locales/i18n.js` for the browser and `locales/i18n_prompts.py` for Python. |
+| `sprezzature-ui-audit-tells` | **audit.** Finds the tells of a generated page: spaced-capital eyebrows above most headings, `A · B · C` meta strings, `WORD — fragment` labels, an arrow appended to link text, tinted near-black, one accented word in a headline, 01/02/03 markers outside an `<ol>`, identical rounded shadowed cards, the same entrance animation on every section (rules `TELL001` to `TELL009`). Each finding gives its line with a one-line fix. `--fix` strips the trailing arrow from a link, then points a near-black text colour at the page's text token. |
 | `sprezzature-ui-skill` | **skill.** Says whether the copy of this package's skill that an agent reads is in step with the one `pip` installed; `--install` copies it into `~/.claude/skills/sprezzature-ui` (`--agent opencode` for `~/.opencode/skills`), `--path` prints where it sits. |
 
 One front door over both, written in click, under two names:
@@ -46,13 +47,13 @@ should call.
 
 | Surface | Entry point | What it exposes |
 |---|---|---|
-| Library | `from sprezzature_ui import …` | `audit_js`, `audit_py`, `audit_path`, `gather`, `scaffold`, `compile_json`, `emit_loader`, `emit_python`, and `skill_path()`, the folder of the shipped skill |
-| CLI (command-line interface, a program you run by typing a command in a terminal), in click | `sprezzature-ui`, `make-ui`, `sprezzature-ui-i18n-audit`, `sprezzature-ui-i18n-make`, `sprezzature-ui-skill` | both tools, and the skill check |
-| HTTP API (application programming interface, the routes a program calls), in FastAPI | `uvicorn sprezzature_ui.api:app`, or the `Dockerfile` and `docker-compose.yml` (which also serve `/mcp`) | `GET /health`, `POST /v1/i18n-audit` |
-| MCP (Model Context Protocol, the protocol through which AI agents call tools in English), through fastapi-mcp | `sprezzature-ui-mcp` | tools `health` and `audit_i18n`, at `/mcp` |
+| Library | `from sprezzature_ui import …` | `audit_js`, `audit_py`, `audit_path`, `gather`, `audit_tells`, `audit_tells_html`, `fix_tells`, `count_by_rule`, `scaffold`, `compile_json`, `emit_loader`, `emit_python` and `skill_path()`, the folder of the shipped skill |
+| CLI (command-line interface, a program you run by typing a command in a terminal), in click | `sprezzature-ui`, `make-ui`, `sprezzature-ui-i18n-audit`, `sprezzature-ui-i18n-make`, `sprezzature-ui-audit-tells`, `sprezzature-ui-skill` | the three tools, plus the skill check |
+| HTTP API (application programming interface, the routes a program calls), in FastAPI | `uvicorn sprezzature_ui.api:app`, or the `Dockerfile` and `docker-compose.yml` (which also serve `/mcp`) | `GET /health`, `POST /v1/i18n-audit`, `POST /v1/audit-tells` |
+| MCP (Model Context Protocol, the protocol through which AI agents call tools in English), through fastapi-mcp | `sprezzature-ui-mcp` | tools `health`, `audit_i18n` and `audit_tells`, at `/mcp` |
 | Skill | [`sprezzature_ui/skill/`](https://github.com/warith-harchaoui/sprezzature-ui/tree/main/sprezzature_ui/skill), inside the package; `sprezzature-ui-skill --install` puts it where the agent reads | `SKILL.md`, its `references/` and `assets/`: the design prose, plus the two commands |
 
-Only the audit crosses a network boundary. The make tool writes files into a
+Only the two audits cross a network boundary. The make tool writes files into a
 project, so it has no route and no MCP tool.
 
 ## Why it matters sooner than it seems
@@ -202,6 +203,20 @@ It reads JavaScript and HTML line by line, and Python through its AST
 (abstract syntax tree, the code split into its parts: this is a function, this is a string). It cannot tell whether a translation is good, or
 whether a string is user-facing at all. "0 findings" means that neither
 shape was found, not that the interface is ready to ship.
+
+## What the tells audit sees
+
+```bash
+sprezzature-ui-audit-tells web/            # exit 1 on any finding
+sprezzature-ui audit-tells web/ --json     # findings as a JSON array
+sprezzature-ui-audit-tells web/ --fix      # arrows stripped, text tokens used
+```
+
+The tells audit reads the HTML with the standard library's parser, then the local CSS files the page links. Each rule
+looks for repetition or for the exact template shape, not for the device alone. One eyebrow passes, as does an `<ol>`
+timeline numbered 01/02/03. The table of the nine rules is in
+[`references/design-method.md`](https://github.com/warith-harchaoui/sprezzature-ui/blob/main/references/design-method.md).
+`--fix` leaves layout and linked stylesheets as they are.
 
 ## The design half
 

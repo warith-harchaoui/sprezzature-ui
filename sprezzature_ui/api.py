@@ -1,15 +1,15 @@
 """
 The HTTP surface — narrow on purpose.
 
-Two routes, and the narrowness is the point rather than an omission. This
+Three routes. The narrowness is the point rather than an omission. This
 brick's main job is writing interfaces, and that is the model's work guided
 by ``SKILL.md``: no HTTP route can carry "make this dashboard legible", and
 offering one would be the forced surface the house contract (``SURFACES.md``)
 exists to prevent. The API exemption once declared there was removed when
 this route arrived; the narrowness is stated here instead.
 
-What *can* cross a network boundary is the i18n audit: source in, findings
-out. So that is what is here.
+What *can* cross a network boundary is an audit: source in, findings out.
+Two of them are here, the i18n audit and the audit of generic design tells.
 
 Author
 ------
@@ -39,11 +39,12 @@ from sprezzature_ui import __version__
 app = FastAPI(
     title="sprezzature-ui",
     version=__version__,
-    summary="The deterministic half: find the strings that should be in a catalogue.",
+    summary="The deterministic half: catalogue strings and generic design tells.",
     description=(
         "Writing an interface is the skill's work, not an endpoint's. What "
         "is served here is the part a machine can check: translations "
-        "embedded in JavaScript and HTML, and LLM prompts inlined in Python."
+        "embedded in JavaScript and HTML, LLM prompts inlined in Python, "
+        "and the template chrome that marks a page as generated."
     ),
 )
 
@@ -130,3 +131,61 @@ def audit(request: AuditRequest) -> dict:
         finding["path"] = request.filename
 
     return {"findings_total": len(findings), "findings": findings}
+
+
+class TellsRequest(BaseModel):
+    """One HTML page, as text, with the CSS it would link."""
+
+    source: str = Field(description="The page's HTML, at most 2,000,000 characters.")
+    filename: str = Field(
+        default="page.html",
+        max_length=16_384,
+        description="Name the findings are reported under.",
+    )
+    stylesheets: list[str] = Field(
+        default_factory=list,
+        description="CSS the page links, as text: a server cannot follow a "
+        "relative <link href> to the caller's disk. Counted in the same "
+        "2,000,000-character limit as the page.",
+    )
+
+
+@app.post(
+    "/v1/audit-tells",
+    tags=["actions"],
+    operation_id="audit_tells",
+    summary="Find the template chrome that marks a page as generated",
+    description=(
+        "Audit one HTML page for nine generic design tells: spaced-capital "
+        "eyebrows above most headings (TELL001), A · B · C meta strings "
+        "(TELL002), WORD \u2014 fragment labels (TELL003), an arrow appended to "
+        "a link or button (TELL004), tinted near-black text or background "
+        "(TELL005), one accented word in a headline (TELL006), 01/02/03 "
+        "markers outside an <ol> (TELL007), four or more identical rounded "
+        "shadowed cards (TELL008) and one entrance animation on three or more "
+        "sections (TELL009). Each finding carries its rule, line and a "
+        "one-line fix. Post the linked CSS in `stylesheets` for the rules "
+        "that read styles."
+    ),
+)
+def audit_tells(request: TellsRequest) -> dict:
+    """Report the generic tells of one page, counted per rule."""
+    from sprezzature_ui_scripts.audit_generic_tells import audit_tells_html, count_by_rule
+
+    size = len(request.source) + sum(len(css) for css in request.stylesheets)
+    if size > MAX_SOURCE_CHARS:
+        raise HTTPException(
+            status_code=413,
+            detail=f"page and stylesheets hold {size:,} characters; the limit is "
+            f"{MAX_SOURCE_CHARS:,}. Run sprezzature-ui-audit-tells on the file instead.",
+        )
+    # Lone surrogates are valid JSON and break nothing here: the audit reads
+    # text, never encodes it, so the posted string is used as it is.
+    findings = audit_tells_html(
+        request.source, request.filename, base=None, stylesheets=request.stylesheets
+    )
+    return {
+        "findings_total": len(findings),
+        "counts": count_by_rule(findings),
+        "findings": findings,
+    }

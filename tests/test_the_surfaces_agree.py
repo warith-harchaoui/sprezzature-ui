@@ -1,5 +1,5 @@
 """
-The five surfaces must describe the same two tools.
+The five surfaces must describe the same tools.
 
 This package publishes one toolkit through a library, one front door under two
 spellings plus a command per tool, an HTTP API, an MCP server, and a

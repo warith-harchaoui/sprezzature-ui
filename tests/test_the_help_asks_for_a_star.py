@@ -19,6 +19,7 @@ ENTRY_POINTS = [
     ("sprezzature-ui", "sprezzature_ui.cli:main"),
     ("sprezzature-ui-i18n-audit", "sprezzature_ui_scripts.audit_i18n:main"),
     ("sprezzature-ui-i18n-make", "sprezzature_ui_scripts.i18n_make:main"),
+    ("sprezzature-ui-audit-tells", "sprezzature_ui_scripts.audit_generic_tells:main"),
 ]
 
 

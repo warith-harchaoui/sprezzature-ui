@@ -3,7 +3,8 @@ sprezzature-ui — Model Context Protocol (MCP) surface.
 
 Adapter that republishes the FastAPI app in :mod:`sprezzature_ui.api`
 as MCP tools, so any MCP-aware host — an agent runtime, an IDE integration,
-a custom shell — can call ``health`` and ``audit_i18n`` as first-class tools
+a custom shell — can call ``health``, ``audit_i18n`` and ``audit_tells`` as
+first-class tools
 instead of guessing at a shell command. Uses :mod:`fastapi_mcp` (https://github.com/tadata-org/fastapi_mcp):
 one wrapper over the whole existing HTTP surface, so the routes serve both
 plain HTTP callers and MCP hosts without being written twice.
@@ -24,6 +25,12 @@ line for each translation table embedded in JavaScript or HTML and each
 prompt inlined in Python. An assistant that just wrote such a file can check
 it in one call, and be wrong in a way that is checkable.
 
+``audit_tells`` answers the same way about a page's look: the rule id, the
+line and a one-line fix for each piece of template chrome. An agent that just
+wrote a landing page checks it against the tells it was told to avoid,
+instead of judging its own taste. The tool description is the route's
+``description``, written out in ``api.py`` rather than left to the docstring.
+
 ``fastapi-mcp`` is a base dependency since 2026-11-01, so there is no
 extra to ask for::
 
@@ -38,7 +45,7 @@ Then run the MCP server::
 Usage Example
 -------------
 >>> # Register the MCP endpoint (``/mcp``) in your client. It publishes:
->>> #   health / audit_i18n
+>>> #   health / audit_i18n / audit_tells
 >>> # ...with the same argument names as the FastAPI routes.
 
 Author
@@ -87,9 +94,12 @@ else:
         app,
         name="sprezzature-ui",
         description=(
-            "sprezzature-ui MCP tools: find translations embedded in JavaScript "
-            "or HTML and LLM prompts inlined in Python, which belong in "
-            "locales/i18n.yaml."
+            "sprezzature-ui MCP tools: audit_i18n finds translations embedded in "
+            "JavaScript or HTML and LLM prompts inlined in Python, which belong "
+            "in locales/i18n.yaml; audit_tells finds the template chrome that "
+            "marks a page as generated (spaced-capital eyebrows, A · B · C meta, "
+            "arrows on links, tinted near-black, card kits, section entrances), "
+            "each finding with its rule id, line and a one-line fix."
         ),
         include_tags=["meta", "actions"],
     )

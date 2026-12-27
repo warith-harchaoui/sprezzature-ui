@@ -18,9 +18,9 @@ description: >-
 license: BSD-3-Clause
 compatibility: >-
   Runtime: Claude.ai, Claude Code, OpenCode. No Python runtime required to use
-  the skill itself (output is HTML + CSS + vanilla JS). The two i18n tools
-  ship as the `sprezzature-ui` package (`pip install sprezzature-ui`, Python
-  3.10+); the audit itself imports only the standard library. Network access
+  the skill itself (output is HTML + CSS + vanilla JS). The two i18n tools and
+  the tells audit ship as the `sprezzature-ui` package (`pip install sprezzature-ui`, Python
+  3.10+); both audits import only the standard library. Network access
   not required.
 metadata:
   author: Warith HARCHAOUI
@@ -29,7 +29,7 @@ metadata:
 
 # sprezzature-ui — vanilla JS (JavaScript, the programming language web browsers run) + Tailwind UI (user interface, the screens, buttons and forms a person uses) generation
 
-> The two deterministic tools below ship as the standalone package [`sprezzature-ui`](https://github.com/warith-harchaoui/sprezzature-ui) (`pip install sprezzature-ui`, one line, no extras), invoked as `sprezzature-ui-i18n-audit` and `sprezzature-ui-i18n-make`, or through the click front door under either name, `make-ui <tool>` or `sprezzature-ui <tool>` (`sprezzature-ui tools` lists them). The audit is also served over HTTP (HyperText Transfer Protocol, the language a browser speaks to fetch a page: `POST /v1/i18n-audit`, plus `GET /health`, from `sprezzature_ui.api:app` or the package's Docker image) and over MCP (Model Context Protocol, the protocol through which AI agents call tools in English: `sprezzature-ui-mcp`, endpoint `/mcp`, tools `audit_i18n` and `health`). The make tool writes files, so it has no route and no MCP tool. This folder ships inside the package, at `sprezzature_ui/skill/` (`sprezzature_ui.skill_path()` returns it): `sprezzature-ui-skill` (or `sprezzature-ui skill`) says whether the copy an agent reads is in step, `--install` copies it into `~/.claude/skills/sprezzature-ui`, and `--agent opencode` targets `~/.opencode/skills`. The generation half is this file: writing an interface is the model's work, and no command or route can carry it. The `scripts/` folder has moved out. The pre-ship content gate stayed in the monorepo as `validate_content.py`, beside the other repository-level validators: it validates a skill folder *here* rather than anything in a user's project.
+> The three deterministic tools below ship as the standalone package [`sprezzature-ui`](https://github.com/warith-harchaoui/sprezzature-ui) (`pip install sprezzature-ui`, one line, no extras), invoked as `sprezzature-ui-i18n-audit`, `sprezzature-ui-i18n-make` and `sprezzature-ui-audit-tells`, or through the click front door under either name, `make-ui <tool>` or `sprezzature-ui <tool>` (`sprezzature-ui tools` lists them). Both audits are also served over HTTP (HyperText Transfer Protocol, the language a browser speaks to fetch a page: `POST /v1/i18n-audit`, `POST /v1/audit-tells`, plus `GET /health`, from `sprezzature_ui.api:app` or the package's Docker image) and over MCP (Model Context Protocol, the protocol through which AI agents call tools in English: `sprezzature-ui-mcp`, endpoint `/mcp`, tools `audit_i18n`, `audit_tells` and `health`). The make tool writes files, so it has no route and no MCP tool. This folder ships inside the package, at `sprezzature_ui/skill/` (`sprezzature_ui.skill_path()` returns it): `sprezzature-ui-skill` (or `sprezzature-ui skill`) says whether the copy an agent reads is in step, `--install` copies it into `~/.claude/skills/sprezzature-ui`, while `--agent opencode` targets `~/.opencode/skills`. The generation half is this file: writing an interface is the model's work. No command or route can carry it. The `scripts/` folder has moved out. The pre-ship content gate stayed in the monorepo as `validate_content.py`, beside the other repository-level validators: it validates a skill folder *here* rather than anything in a user's project.
 
 ## Audience
 
@@ -73,7 +73,7 @@ This skill ships both halves of the sprezzature-* loop:
 | Mode | Tool | Purpose |
 |---|---|---|
 | **Make** — generate UI | `references/` + `assets/components/*.html` + `assets/starter-page.html` + `assets/fonts/` + `sprezzature-ui-i18n-make` | Generation playbook: token map, decision tree below, copy-and-adapt component shapes, three-Roboto webfonts. `sprezzature-ui-i18n-make` scaffolds + compiles `locales/i18n.yaml` (GUI strings **and** prompts) and emits two loaders: a vanilla-JS one for the browser and `i18n_prompts.py` for Python. |
-| **Audit** — gate before ship | `sprezzature-ui-i18n-audit` + `references/checklist.md` + `references/anti-patterns.md` + `references/ergonomics-criteria.md` | Pre-ship quality gate; eight-criteria ergonomic review; anti-pattern refusal list. `sprezzature-ui-i18n-audit` flags GUI translations embedded in JS/HTML (`I18N001`) and LLM (large language model, the kind of AI behind chatbots such as ChatGPT or Claude) prompts inlined in Python (`I18N002`); they belong in `locales/i18n.yaml`. |
+| **Audit** — gate before ship | `sprezzature-ui-i18n-audit` + `sprezzature-ui-audit-tells` + `references/checklist.md` + `references/anti-patterns.md` + `references/ergonomics-criteria.md` | Pre-ship quality gate; eight-criteria ergonomic review; anti-pattern refusal list. `sprezzature-ui-i18n-audit` flags GUI translations embedded in JS/HTML (`I18N001`) and LLM (large language model, the kind of AI behind chatbots such as ChatGPT or Claude) prompts inlined in Python (`I18N002`); they belong in `locales/i18n.yaml`. `sprezzature-ui-audit-tells` flags the template chrome of generated design (`TELL001` to `TELL009`, table in `references/design-method.md`). |
 
 Pair with `sprezzature-ux-laws` for canonical-law audits and `sprezzature-colors`
 for contrast / CVD audits on the emitted output.
@@ -149,6 +149,19 @@ locale)` — check `p.validated_locale_used` before you trust it.
 8. **Bilingual-ready copy** (EN/FR by default). This skill runs no model-backed script; write copy in the language of the request. For translatable UI strings and prompts, use one `locales/i18n.yaml` catalog (see `sprezzature-ui-i18n-make` and `sprezzature-publish/references/i18n.md`).
 9. **No third-party trademarks** in defaults (logos, product names, operating-system branding). Use generic, neutral language.
 
+## Design method
+
+Read `references/design-method.md` before any page or landing surface. It folds in the method of Anthropic's `frontend-design` skill (Apache License 2.0) where the house rules leave room.
+
+- **Ground it.** Name the subject, the reader and the screen's one job before any layout.
+- **Plan, then review.** The plan names the palette as hex tokens, the type roles, a layout concept and its principles. Any line of it that would fit a similar brief gets revised.
+- **One bold element.** The page gets one orchestrated motion moment, while the other sections appear still.
+- **Structure means something.** Numbered markers appear only inside an `<ol>` for a real sequence. Lines stay under 80 characters.
+- **Look at it.** Headless Chrome takes the screenshots (the browser extension stays off), at 375 and 1280 px, light and dark.
+- **Write for the reader.** Buttons use active verbs. An action keeps its name across the flow. An error states what happened and how to fix it.
+
+**House rules win where the two disagree.** The method's "choose a non-default typeface" does not apply: type is the three-Roboto rule, two weights, three sizes. Colours come from the deraison.ai palettes (the pastel academic one included), never black with violet. The accessibility rules above stay as written.
+
 ## Build vs prototype
 
 Tailwind has a build step. The skill emits **prototype-grade single-file deliverables** by default: fine for demos, mockups, internal tools and small landing pages, **not** for production sites at scale. Two paths:
@@ -163,12 +176,14 @@ The "zero build, drop into Nginx / S3 / Pages" pitch only holds for the prototyp
 ```text
 1. Identify the surface (page / component / token / audit).
 2. Read ONLY the relevant reference files (do not preload all).
-3. Pick colors via color-psychology.md → semantic intent first.
-4. Map to Tailwind tokens (see stack-tailwind.md).
-5. Write semantic HTML with Tailwind classes.
-6. Add vanilla JS only where needed (form state, dialog open/close, theme).
-7. Run the pre-ship checklist in references/checklist.md.
-8. Return code + a one-paragraph rationale.
+3. Name subject, reader, job; write the token plan; review it against the defaults (design-method.md).
+4. Pick colors via color-psychology.md → semantic intent first.
+5. Map to Tailwind tokens (see stack-tailwind.md).
+6. Write semantic HTML with Tailwind classes.
+7. Add vanilla JS only where needed (form state, dialog open/close, theme).
+8. Screenshot in headless Chrome; run sprezzature-ui-audit-tells; fix what it finds.
+9. Run the pre-ship checklist in references/checklist.md.
+10. Return code + a one-paragraph rationale naming what the plan review changed.
 ```
 
 ## Decision tree — picking the right component
@@ -216,6 +231,8 @@ Run `references/checklist.md` before returning code. Short version:
 - [ ] Color choice traceable to `color-psychology.md`.
 - [ ] No raw hex in markup.
 - [ ] Copy is sentence case, verb-first on buttons, no "OK"/"please".
+- [ ] Token plan reviewed against the generic defaults; one bold element, one motion moment.
+- [ ] `sprezzature-ui-audit-tells` reports 0 findings, or each one is a choice named in the rationale.
 
 Pair with `sprezzature-accessibility` for `sprezzature-accessibility-lint` and `sprezzature-colors` for `sprezzature-colors-contrast` / `sprezzature-colors-cvd` runs.
 
@@ -247,6 +264,7 @@ Load these only when needed.
 - `references/ui-guidelines/INDEX.md` — Full map (foundations, patterns, components, inputs, platforms).
 - `references/material-design.md` — Material 3 → skill-token mapping.
 - `references/anti-patterns.md` — Visual + copy tells to refuse.
+- `references/design-method.md`: subject first, token plan, one bold element, screenshots, interface writing, the TELL rules.
 - `references/ux-psychology.md` — Applied cognitive principles.
 - `references/ergonomics-criteria.md` — Eight ergonomic criteria for UX review.
 - `references/examples.md` — Two worked component shapes (CTA button, confirm dialog).
@@ -265,5 +283,6 @@ Load these only when needed.
 ## Scripts
 
 - `sprezzature-ui-i18n-audit`, `sprezzature-ui-i18n-make` — the two i18n tools, from the `sprezzature-ui` package (see the i18n section above).
+- `sprezzature-ui-audit-tells` (or `sprezzature-ui audit-tells PATH`): the tells audit; `--json` for machines, `--fix` for the two mechanical repairs.
 - `sprezzature-ui-skill` — reports whether the installed copy of this skill is in step with the package; `--install` refreshes it (`--agent opencode` for OpenCode), `--path` prints where `pip` put it.
 - `validate_content.py`, in the monorepo's own scripts folder — the pre-ship content gate. Stdlib only. Checks SKILL.md frontmatter, forbidden framework imports, trademarked platform terms, marketing phrases, reference path resolution. Exit non-zero on any failure.

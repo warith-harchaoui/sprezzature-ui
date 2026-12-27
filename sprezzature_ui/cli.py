@@ -53,7 +53,7 @@ Run `sprezzature-ui tools` to see which tools can run on this machine.
 )
 @click.version_option(None, "-V", "--version", package_name="sprezzature-ui")
 def main() -> None:  # pragma: no cover - click dispatches
-    """Front door over the two tools this package ships."""
+    """Front door over the tools this package ships."""
 
 
 @main.command(name="tools")

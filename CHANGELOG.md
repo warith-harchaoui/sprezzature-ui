@@ -4,6 +4,13 @@ All notable changes to `sprezzature-ui` are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `sprezzature-ui-audit-tells` (`sprezzature-ui audit-tells PATH`) reads a page with its local CSS, then reports nine tells of generated design, `TELL001` to `TELL009`, each with its line plus a one-line fix. It exits 1 on any finding; `--json` prints the array. `--fix` strips a trailing arrow from link text, then replaces a near-black text colour with the page's own text token. Library `audit_tells`, `audit_tells_html`, `fix_tells`, `count_by_rule`; route `POST /v1/audit-tells`; MCP tool `audit_tells`.
+- `references/design-method.md`, the method of Anthropic's `frontend-design` skill (Apache License 2.0) rewritten under the house rules: subject first, a token plan reviewed before code, one bold element, one motion moment, screenshots from headless Chrome, interface writing. Typeface, palette and sizes stay the house's own.
+
 ## [1.4.0] — 2026-12-10
 
 ### Added

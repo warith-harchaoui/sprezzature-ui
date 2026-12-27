@@ -7,13 +7,18 @@ modules — no framework runtime, dark-mode peers, focus rings and
 reduced-motion guards included. That half is prose and judgement, and it
 lives in `SKILL.md` where Claude reads it.
 
-This package is the **deterministic** half: the two tools that can be run
+This package is the **deterministic** half: the tools that can be run
 rather than reasoned about.
 
 * **audit** — `sprezzature-ui-i18n-audit` finds the translations embedded in
   JavaScript and HTML, and the LLM prompts inlined in Python. Both belong in
   `locales/i18n.yaml`, and both are invisible until somebody needs a second
   language and discovers the strings are scattered through the source.
+* **audit** — `sprezzature-ui-audit-tells` finds the template chrome that
+  marks a page as generated (spaced-capital eyebrows, ``A · B · C`` meta,
+  arrows on links, tinted near-black, card kits, section entrances), each
+  finding with its rule id, line and fix; ``--fix`` repairs the two that are
+  mechanical.
 * **make** — `sprezzature-ui-i18n-make` scaffolds that catalogue, compiles it
   to JSON and emits the two loaders that read it: ``i18n.js`` for the browser,
   ``i18n_prompts.py`` for Python.
@@ -50,6 +55,11 @@ _EXPORTS: dict[str, str] = {
     "audit_py": "audit_i18n",
     "audit_path": "audit_i18n",
     "gather": "audit_i18n",
+    # audit: generic design tells
+    "audit_tells": "audit_generic_tells",
+    "audit_tells_html": "audit_generic_tells",
+    "fix_tells": "audit_generic_tells",
+    "count_by_rule": "audit_generic_tells",
     # make
     "scaffold": "i18n_make",
     "compile_json": "i18n_make",
