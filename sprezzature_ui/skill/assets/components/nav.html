@@ -1,5 +1,10 @@
 <!-- Navigation — sticky top bar, sidebar, bottom tab bar. -->
 
+<!-- A pinned bar covers whatever an anchor or a focused link scrolls to,
+     unless the page keeps that much room at the top (WCAG 2.4.11). On a
+     whole page, put scroll-pt-16 on <html> instead of this rule. -->
+<style>html { scroll-padding-top: 4rem; }</style>
+
 <!-- Sticky translucent top bar. Below `sm` the text links move to the
      bottom tab bar: at 375 px the full row was 40 px wider than the screen. -->
 <header class="sticky top-0 z-30 border-b border-separator/40
