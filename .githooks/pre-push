@@ -1,67 +1,25 @@
 #!/usr/bin/env bash
-# CI locale de sprezzature-ui (consigne du 2026-12-27 : plus de GitHub Actions).
+# Pre-push gate: the local CI of this repository. GitHub Actions is not used
+# (decided 2026-12-27), so .githooks/local_ci.py replays the `run:` steps of
+# .github/workflows/ci.yml on each pushed commit, in a detached worktree, and
+# the push goes through only when every job is green.
 #
-# Rejoue les étapes `run:` de .github/workflows/ci.yml, dans le même ordre, sur
-# le commit poussé, dans un worktree détaché : l'arbre de travail porte souvent
-# le travail en cours d'autres sessions, que la CI ne doit pas juger.
-# PYTHONPATH pointe le worktree, sinon l'installation éditable importerait
-# l'arbre principal.
-#
-# Job `test` : l'étape Install (`pip install -e ".[dev]"`) est sautée, les
-# dépendances sont déjà installées dans le Python qui a pytest. Puis ruff, puis
-# pytest, comme ci.yml.
-# Job `floor` : `pip install .` puis l'import sous Python 3.10, dans un venv
-# jetable fait par uv (cache local d'abord, index ensuite).
-#
-# Le hook précédent lançait aussi mypy et `pytest -m eval --collect-only` :
-# ci.yml n'a pas ces étapes, elles sortent du verrou pour que « le hook est
-# vert » et « la CI est verte » disent la même chose.
-#
-# Contournement, rare et délibéré seulement : git push --no-verify
+# One-time setup per clone: git config core.hooksPath .githooks
+# Bypass, rare and deliberate only: git push --no-verify
 set -euo pipefail
-root="$(git rev-parse --show-toplevel)"
+cd "$(git rev-parse --show-toplevel)"
+
+# The first interpreter that has pytest and PyYAML runs the CI: on 2026-12-26
+# `python3` here was a bare Homebrew 3.15 and a push was refused for a fault of
+# the machine, not of the code.
 py=""
 for cand in "${PYTHON:-}" python python3; do
     [[ -n "$cand" ]] || continue
-    if command -v "$cand" >/dev/null 2>&1 && "$cand" -c "import pytest" >/dev/null 2>&1; then py="$cand"; break; fi
+    if command -v "$cand" >/dev/null 2>&1 && "$cand" -c "import pytest, yaml" >/dev/null 2>&1; then
+        py="$cand"
+        break
+    fi
 done
-[[ -n "$py" ]] || { echo "[pre-push] aucun Python avec pytest - push refusé."; exit 1; }
+[[ -n "$py" ]] || { echo "[pre-push] no Python with pytest and PyYAML on PATH - push aborted."; exit 1; }
 
-tmp=""
-cleanup() {
-    [[ -n "$tmp" ]] || return 0
-    git -C "$root" worktree remove --force "$tmp/ci" >/dev/null 2>&1 || true
-    git -C "$root" worktree prune >/dev/null 2>&1 || true
-    rm -rf "$tmp"
-}
-trap cleanup EXIT
-
-while read -r _local_ref local_sha _remote_ref _remote_sha; do
-    [[ -z "${local_sha:-}" || "$local_sha" =~ ^0+$ ]] && continue   # suppression de branche : rien à tester
-    cleanup
-    tmp="$(mktemp -d)"
-    wt="$tmp/ci"
-    git -C "$root" worktree add --detach "$wt" "$local_sha" >/dev/null 2>&1
-    cd "$wt"
-
-    echo "[pre-push] CI locale sur ${local_sha:0:8} : ruff..."
-    ruff check sprezzature_ui scripts tests \
-        || { echo "[pre-push] ruff rouge - push refusé."; exit 1; }
-
-    echo "[pre-push] pytest..."
-    PYTHONPATH="$wt" "$py" -m pytest -q -p no:cacheprovider \
-        || { echo "[pre-push] tests rouges - push refusé."; exit 1; }
-
-    echo "[pre-push] plancher : Python 3.10 installe et importe..."
-    command -v uv >/dev/null 2>&1 || { echo "[pre-push] uv absent, plancher impossible - push refusé."; exit 1; }
-    uv venv -q --python 3.10 "$tmp/floor" \
-        || { echo "[pre-push] pas de Python 3.10 pour le plancher - push refusé."; exit 1; }
-    uv pip install -q --offline --python "$tmp/floor/bin/python" "$wt" 2>/dev/null \
-        || uv pip install -q --python "$tmp/floor/bin/python" "$wt" \
-        || { echo "[pre-push] plancher : pip install . rouge - push refusé."; exit 1; }
-    (cd "$tmp" && "$tmp/floor/bin/python" -c "import sprezzature_ui") \
-        || { echo "[pre-push] plancher : import rouge - push refusé."; exit 1; }
-
-    echo "[pre-push] CI locale verte."
-    cd "$root"
-done
+exec "$py" .githooks/local_ci.py
