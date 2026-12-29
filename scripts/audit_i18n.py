@@ -668,7 +668,7 @@ def _build() -> click.Command:
     )
     def _command(paths: tuple[str, ...], as_json: bool, do_fix: bool, catalog: str) -> int:
         """Audit `paths`, and with ``--fix`` move what is found into `catalog`."""
-        from sprezzature_ui._envelope import emit
+        from os_helper.envelope import emit
 
         files = gather(list(paths))
         findings: list[dict[str, Any]] = []

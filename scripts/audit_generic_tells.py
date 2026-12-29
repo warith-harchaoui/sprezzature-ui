@@ -1154,7 +1154,7 @@ def _build() -> click.Command:
     )
     def _command(paths: tuple[str, ...], as_json: bool, do_fix: bool) -> int:
         """Audit `paths`; with ``--fix`` repair what is mechanical first."""
-        from sprezzature_ui._envelope import emit
+        from os_helper.envelope import emit
 
         files = gather(list(paths))
         notes: list[str] = []

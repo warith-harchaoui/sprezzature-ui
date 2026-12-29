@@ -28,6 +28,11 @@ classifiers = [
 # hook.
 dependencies = [
     "click>=8.1",
+    # The JSON envelope {ok, data, error} of the lot-7 command-line contract,
+    # shared by the whole suite since 4.4.0 instead of one copy per brick.
+    # `import os_helper.envelope` is lazy: it loads click and the standard
+    # library, never requests or yaml.
+    "os-helper>=4.4.0",
 
     # ------------------------------------------------- une seule installation
     # Folded in from the extras on 2026-11-01. The base was 1
@@ -44,6 +49,11 @@ dependencies = [
     "pydantic>=2.0",
     "PyYAML>=6.0",
     "fastapi-mcp>=0.3",
+    # The one upper bound left in the suite, measured on 2026-12-29:
+    # fastapi-mcp 0.4.0 (the latest) crashes on mcp 2.4.1 with
+    # "Server.__init__() takes 2 positional arguments but 3 were given".
+    # mcp 2.4 also pulls cryptography 51, which has no wheel for macOS x86_64
+    # and fails to build there. Every other dependency carries a floor only.
     "mcp<2.0",
 ]
 

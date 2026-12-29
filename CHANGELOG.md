@@ -28,6 +28,11 @@ bumps the version to 1.5.0.
   one `Error:` line and exits 1. Ctrl-C exits 130 on every command; any
   other exception keeps its traceback.
 
+### Changed
+
+- **The JSON envelope comes from os-helper.** `sprezzature_ui/_envelope.py`, one of the copies each brick kept, is gone. The front door and the two audits now import `os_helper.envelope` (os-helper 4.4.0, a new base dependency) and print byte-identical output. A test imports them in a fresh interpreter and finds neither requests nor yaml loaded.
+- **Dependencies declare floors only.** One ceiling stays, measured on 2026-12-29: `mcp<2.0`. fastapi-mcp 0.4.0 crashes on mcp 2.4.1 (`Server.__init__() takes 2 positional arguments but 3 were given`), while mcp 2.4 pulls cryptography 51, which has no wheel for macOS x86_64. A test now fails on any other `<` in a dependency or in `requires-python`.
+
 ### Added
 
 - `sprezzature-ui-audit-tells` (`sprezzature-ui audit-tells PATH`) reads a page with its local CSS, then reports nine tells of generated design, `TELL001` to `TELL009`, each with its line plus a one-line fix. It exits 1 on any finding; `--json` prints the findings in one JSON envelope. `--fix` strips a trailing arrow from link text, then replaces a near-black text colour with the page's own text token. Library `audit_tells`, `audit_tells_html`, `fix_tells`, `count_by_rule`; route `POST /v1/audit-tells`; MCP tool `audit_tells`.
