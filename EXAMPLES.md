@@ -16,9 +16,10 @@ sprezzature-ui-i18n-audit src/ --json
 
 Exit 1 on any finding, which is what makes it usable as a gate, and exit 2
 on a path that does not exist, so a typo cannot pass for a clean tree. The audit
-imports only the standard library. `--json` prints the findings as a JSON
-(JavaScript Object Notation, a text format in which programs store data as
-named fields) array; without it, one `path:line: RULE message` line per finding.
+imports only the standard library. `--json` prints one JSON (JavaScript
+Object Notation, a text format in which programs store data as named fields)
+envelope, `{"ok": true, "data": [...], "error": null}`, whose `data` is the
+list of findings; without it, one `path:line: RULE message` line per finding.
 
 Two things are flagged, and they are the same mistake in two languages: a
 translation dictionary embedded in JavaScript or HTML, and an LLM (large

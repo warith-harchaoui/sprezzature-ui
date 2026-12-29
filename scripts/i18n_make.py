@@ -655,18 +655,20 @@ def _command(root: str, init: bool, compile_: bool, want_loader: bool, want_pyth
     # No explicit step flag => do the whole scaffold (init + compile + loaders).
     do_all = not (init or compile_ or want_loader or want_python)
 
+    # Each step is a note on stderr: the result is the files on disk. A
+    # command's stdout carries its result alone (lot 7).
     if init or do_all:
         created = scaffold(catalog)
-        print(f"{'created' if created else 'kept existing'} {catalog}")
+        print(f"{'created' if created else 'kept existing'} {catalog}", file=sys.stderr)
     if compile_ or do_all:
         out = compile_json(catalog)
-        print(f"compiled {out}")
+        print(f"compiled {out}", file=sys.stderr)
     if want_loader or do_all:
         js = emit_loader(catalog)
-        print(f"emitted {js}")
+        print(f"emitted {js}", file=sys.stderr)
     if want_python or do_all:
         py = emit_python(catalog)
-        print(f"emitted {py}")
+        print(f"emitted {py}", file=sys.stderr)
     return 0
 
 
@@ -682,9 +684,12 @@ def main(argv: list[str] | None = None) -> int:
     -------
     int
         0 on success (make operations either act or no-op idempotently),
-        2 on a usage error.
+        1 when a step fails (a catalogue that cannot be read or parsed), with
+        one ``Error:`` line on stderr; 2 on a usage error.
     """
-    return run_command(_command, argv)
+    from sprezzature_ui._contract import guard
+
+    return guard(lambda: run_command(_command, argv), as_json=False)
 
 
 if __name__ == "__main__":

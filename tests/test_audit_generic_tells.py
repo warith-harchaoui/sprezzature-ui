@@ -315,7 +315,7 @@ def test_the_command_exits_1_with_json_and_0_when_clean(tmp_path: Path) -> None:
         [sys.executable, str(script), "--json", str(bad)], capture_output=True, text=True
     )
     assert run.returncode == 1
-    assert [f["rule"] for f in json.loads(run.stdout)] == ["TELL002"]
+    assert [f["rule"] for f in json.loads(run.stdout)["data"]] == ["TELL002"]
     assert subprocess.run([sys.executable, str(script), str(good)]).returncode == 0
 
 

@@ -100,7 +100,9 @@ def test_json_is_honoured_with_fix(tmp_path: Path, capsys: pytest.CaptureFixture
     js.write_text('const i18n = { en: "Save", fr: "Enregistrer" };\n', encoding="utf-8")
     catalog = tmp_path / "locales" / "i18n.yaml"
     code = audit_i18n.main(["--json", "--fix", "--catalog", str(catalog), str(js)])
-    report = json.loads(capsys.readouterr().out)
+    envelope = json.loads(capsys.readouterr().out)
+    assert envelope["ok"] is True and envelope["error"] is None
+    report = envelope["data"]
     assert code == 1
     assert report["written"] == 1
     assert report["findings"][0]["rule"] == "I18N001"

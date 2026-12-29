@@ -27,6 +27,7 @@ import sys
 
 import click
 
+from sprezzature_ui import _envelope
 from sprezzature_ui._skill import skill_command
 from sprezzature_ui._tools import TOOLS
 
@@ -47,6 +48,9 @@ Run `sprezzature-ui tools` to see which tools can run on this machine.
 
 
 @click.group(
+    # The tools keep the CLI contract themselves (one envelope, one error
+    # line); the group keeps it for what fails before a tool is reached.
+    cls=_envelope.Group,
     context_settings={"help_option_names": ["-h", "--help"]},
     epilog=_EPILOG,
     help=("The deterministic half of sprezzature-ui. Each tool below is also its own command."),

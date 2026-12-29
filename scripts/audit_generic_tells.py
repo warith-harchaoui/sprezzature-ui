@@ -60,7 +60,6 @@ Author
 
 from __future__ import annotations
 
-import json
 import re
 import sys
 from collections import Counter, defaultdict
@@ -1142,10 +1141,10 @@ def _build() -> click.Command:
         "near-black, one-word headline accents, 01/02/03 markers, card kits and "
         "section entrances.\n\nPATHS: HTML files and/or folders to audit.",
         epilog="\b\nRules: " + ", ".join(f"{r} {n}" for r, (n, _) in RULES.items()) + ".\n"
-        "Exit 0 clean, 1 on any finding, 2 on a usage error.",
+        "Exit 0 clean, 1 on any finding, 2 on a usage error or a failure.",
     )
     @click.argument("paths", nargs=-1, required=True, type=click.Path(exists=True))
-    @click.option("--json", "as_json", is_flag=True, help="Emit findings as a JSON array.")
+    @click.option("--json", "as_json", is_flag=True, help="Emit the findings as one JSON envelope.")
     @click.option(
         "--fix",
         "do_fix",
@@ -1155,6 +1154,8 @@ def _build() -> click.Command:
     )
     def _command(paths: tuple[str, ...], as_json: bool, do_fix: bool) -> int:
         """Audit `paths`; with ``--fix`` repair what is mechanical first."""
+        from sprezzature_ui._envelope import emit
+
         files = gather(list(paths))
         notes: list[str] = []
         if do_fix:
@@ -1165,11 +1166,11 @@ def _build() -> click.Command:
             findings.extend(audit_tells(f))
         if as_json:
             payload: Any = {"fixed": notes, "findings": findings} if do_fix else findings
-            json.dump(payload, sys.stdout, indent=2, ensure_ascii=False)
-            sys.stdout.write("\n")
+            emit(payload)
         else:
+            # What --fix changed is a note on stderr; the findings are the result.
             for note in notes:
-                print(note)
+                print(note, file=sys.stderr)
             for fd in findings:
                 print(
                     f"{fd['path']}:{fd['line']}: {fd['rule']} {fd['name']}: "
@@ -1193,11 +1194,14 @@ def main(argv: list[str] | None = None) -> int:
     Returns
     -------
     int
-        Process exit code (0 clean, 1 findings, 2 usage error).
+        Process exit code (0 clean, 1 findings, 2 usage error or an audit
+        that could not run, with one ``Error:`` line on stderr).
     """
     from _click import run_command
 
-    return run_command(_build(), argv)
+    from sprezzature_ui._contract import guard, wants_json
+
+    return guard(lambda: run_command(_build(), argv), as_json=wants_json(argv), failure_exit=2)
 
 
 if __name__ == "__main__":

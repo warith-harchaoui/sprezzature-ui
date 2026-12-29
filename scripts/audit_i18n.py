@@ -64,7 +64,6 @@ Author
 from __future__ import annotations
 
 import ast
-import json
 import re
 import sys
 from pathlib import Path
@@ -654,7 +653,7 @@ def _build() -> click.Command:
     # exists=True because a mistyped path used to audit nothing and print
     # "0 findings" with exit 0: a gate that passes on a directory it never saw.
     @click.argument("paths", nargs=-1, required=True, type=click.Path(exists=True))
-    @click.option("--json", "as_json", is_flag=True, help="Emit findings as a JSON array.")
+    @click.option("--json", "as_json", is_flag=True, help="Emit the findings as one JSON envelope.")
     @click.option(
         "--fix",
         "do_fix",
@@ -669,6 +668,8 @@ def _build() -> click.Command:
     )
     def _command(paths: tuple[str, ...], as_json: bool, do_fix: bool, catalog: str) -> int:
         """Audit `paths`, and with ``--fix`` move what is found into `catalog`."""
+        from sprezzature_ui._envelope import emit
+
         files = gather(list(paths))
         findings: list[dict[str, Any]] = []
         for f in files:
@@ -682,28 +683,25 @@ def _build() -> click.Command:
             if as_json:
                 # --json used to be accepted with --fix and then ignored: the
                 # caller asked for something a parser could read and got prose.
-                json.dump(
-                    {"written": written, "catalog": catalog, "notes": notes, "findings": findings},
-                    sys.stdout,
-                    indent=2,
-                    ensure_ascii=False,
-                )
-                sys.stdout.write("\n")
+                emit({"written": written, "catalog": catalog, "notes": notes, "findings": findings})
                 return 0 if not findings else 1
+            # The calls to paste are the result; the count and the next step
+            # are notes, on stderr.
             for note in notes:
                 print(note)
-            print()
-            print(f"{written} string(s) moved into {catalog}.")
+            print(f"{written} string(s) moved into {catalog}.", file=sys.stderr)
             if written:
-                print("Re-run `sprezzature-ui-i18n-make --compile` to rebuild the JSON.")
+                print(
+                    "Re-run `sprezzature-ui-i18n-make --compile` to rebuild the JSON.",
+                    file=sys.stderr,
+                )
             # Still non-zero: the strings are in the catalogue and still in the
             # code. The fix is complete when the call sites read from the
             # catalogue, and this tool deliberately does not do that for you.
             return 0 if not findings else 1
 
         if as_json:
-            json.dump(findings, sys.stdout, indent=2, ensure_ascii=False)
-            sys.stdout.write("\n")
+            emit(findings)
         else:
             for fd in findings:
                 # `path:line: RULE message` — one grep-friendly line per finding.
@@ -727,11 +725,14 @@ def main(argv: list[str] | None = None) -> int:
     Returns
     -------
     int
-        Process exit code (0 clean, 1 findings, 2 usage error).
+        Process exit code (0 clean, 1 findings, 2 usage error or an audit
+        that could not run, with one ``Error:`` line on stderr).
     """
     from _click import run_command
 
-    return run_command(_build(), argv)
+    from sprezzature_ui._contract import guard, wants_json
+
+    return guard(lambda: run_command(_build(), argv), as_json=wants_json(argv), failure_exit=2)
 
 
 if __name__ == "__main__":

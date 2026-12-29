@@ -83,7 +83,7 @@ test.
 
 ```sh
 sprezzature-ui-i18n-audit src/                 # sort 1 au moindre constat
-sprezzature-ui-i18n-audit src/ --json          # constats en tableau JSON
+sprezzature-ui-i18n-audit src/ --json          # constats dans une enveloppe JSON
 sprezzature-ui-i18n-audit src/ --fix           # déplace les chaînes dans locales/i18n.yaml
 sprezzature-ui-i18n-make                       # échafaude, compile, émet les deux chargeurs
 sprezzature-ui-i18n-make --dir ../mon-projet --compile
@@ -102,8 +102,10 @@ les chaînes restent dans le code tant que l'auteur ne les a pas remplacées.
 Une chaîne sans identifiant de message propre est rangée sous
 `<fichier>.line<N>`. Une langue dont il ne sait pas lire la valeur (un objet de
 pluriels, une valeur construite par du code) est nommée dans la sortie, pour
-être déplacée à la main. Avec `--json`, le rapport est un seul objet JSON qui
-porte `written`, `catalog`, `notes` et `findings`.
+être déplacée à la main. `--json` imprime une seule enveloppe,
+`{"ok": true, "data": ..., "error": null}`. Son champ `data` porte `written`,
+`catalog`, `notes` et `findings` sous `--fix`, la liste des constats sinon.
+`ok` dit que l'audit a tourné, qu'il ait trouvé quelque chose ou non.
 
 `sprezzature-ui-i18n-make` enchaîne quatre étapes par défaut. `--init`,
 `--compile`, `--emit-loader` et `--emit-python` n'en lancent chacun qu'une.
@@ -219,7 +221,7 @@ dire qu'aucune des deux formes n'a été trouvée, pas que l'interface est prêt
 
 ```bash
 sprezzature-ui-audit-tells web/            # sortie 1 au premier constat
-sprezzature-ui audit-tells web/ --json     # constats en tableau JSON
+sprezzature-ui audit-tells web/ --json     # constats dans une enveloppe JSON
 sprezzature-ui-audit-tells web/ --fix      # flèches retirées, jetons de texte posés
 ```
 

@@ -4,11 +4,33 @@ All notable changes to `sprezzature-ui` are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/);
 versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.5.0] — unreleased
+
+### Changed (breaking)
+
+The command lines follow the suite's CLI contract (lot 7, 2026-12-28), which
+bumps the version to 1.5.0.
+
+- **`--json` prints one envelope** on `sprezzature-ui-i18n-audit` and
+  `sprezzature-ui-audit-tells`, shaped `{"ok": true, "data": <result>, "error":
+  null}`. The bare array (or the `--fix` object) now sits under `data`.
+  `ok` says the audit ran; its findings stay in `data`.
+- **Exit codes of the two audits** stay 0 for clean, 1 for findings and 2
+  for a usage error. An audit that could not run (a file that cannot be
+  read) now exits 2 with one `Error: <type>: <message>` line on stderr,
+  plus a failed envelope under `--json`. It used to end in a traceback.
+- **Standard output carries the result alone.** `sprezzature-ui-i18n-make`
+  writes its `created`, `compiled` and `emitted` lines on stderr. Under
+  `--fix`, the i18n audit prints the calls to paste on stdout; the count of
+  moved strings and the next step go to stderr. The tells audit sends the
+  list of what `--fix` changed to stderr.
+- **A failure from outside the code** in `sprezzature-ui-i18n-make` prints
+  one `Error:` line and exits 1. Ctrl-C exits 130 on every command; any
+  other exception keeps its traceback.
 
 ### Added
 
-- `sprezzature-ui-audit-tells` (`sprezzature-ui audit-tells PATH`) reads a page with its local CSS, then reports nine tells of generated design, `TELL001` to `TELL009`, each with its line plus a one-line fix. It exits 1 on any finding; `--json` prints the array. `--fix` strips a trailing arrow from link text, then replaces a near-black text colour with the page's own text token. Library `audit_tells`, `audit_tells_html`, `fix_tells`, `count_by_rule`; route `POST /v1/audit-tells`; MCP tool `audit_tells`.
+- `sprezzature-ui-audit-tells` (`sprezzature-ui audit-tells PATH`) reads a page with its local CSS, then reports nine tells of generated design, `TELL001` to `TELL009`, each with its line plus a one-line fix. It exits 1 on any finding; `--json` prints the findings in one JSON envelope. `--fix` strips a trailing arrow from link text, then replaces a near-black text colour with the page's own text token. Library `audit_tells`, `audit_tells_html`, `fix_tells`, `count_by_rule`; route `POST /v1/audit-tells`; MCP tool `audit_tells`.
 - `references/design-method.md`, the method of Anthropic's `frontend-design` skill (Apache License 2.0) rewritten under the house rules: subject first, a token plan reviewed before code, one bold element, one motion moment, screenshots from headless Chrome, interface writing. Typeface, palette and sizes stay the house's own.
 
 ## [1.4.0] — 2026-12-10

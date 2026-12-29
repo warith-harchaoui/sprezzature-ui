@@ -79,7 +79,7 @@ no feature extras. `[dev]` holds only the test toolchain.
 
 ```sh
 sprezzature-ui-i18n-audit src/                 # exit 1 on any finding
-sprezzature-ui-i18n-audit src/ --json          # findings as a JSON array
+sprezzature-ui-i18n-audit src/ --json          # findings in one JSON envelope
 sprezzature-ui-i18n-audit src/ --fix           # move strings into locales/i18n.yaml
 sprezzature-ui-i18n-make                       # scaffold, compile, emit both loaders
 sprezzature-ui-i18n-make --dir ../my-project --compile
@@ -97,8 +97,10 @@ to paste in its place. It does not rewrite the call site, and it still exits
 1, because the strings are still in the code until the author replaces them.
 A string with no message id of its own is filed under `<file>.line<N>`. A
 locale whose value it cannot read (a plural object, a value built by code) is
-named in the output, for a hand to move. With `--json`, the report is one JSON
-object holding `written`, `catalog`, `notes` and `findings`.
+named in the output, for a hand to move. `--json` prints one envelope,
+`{"ok": true, "data": ..., "error": null}`. Its `data` holds `written`,
+`catalog`, `notes` and `findings` under `--fix`, the list of findings
+otherwise. `ok` says the audit ran, findings or not.
 
 `sprezzature-ui-i18n-make` runs four steps by default. `--init`, `--compile`,
 `--emit-loader` and `--emit-python` each run one step alone. `--dir` points
@@ -208,7 +210,7 @@ shape was found, not that the interface is ready to ship.
 
 ```bash
 sprezzature-ui-audit-tells web/            # exit 1 on any finding
-sprezzature-ui audit-tells web/ --json     # findings as a JSON array
+sprezzature-ui audit-tells web/ --json     # findings in one JSON envelope
 sprezzature-ui-audit-tells web/ --fix      # arrows stripped, text tokens used
 ```
 
