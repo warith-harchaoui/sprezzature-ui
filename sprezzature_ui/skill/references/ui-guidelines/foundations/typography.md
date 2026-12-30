@@ -109,15 +109,11 @@ theme: {
 need to call out `font-serif` or `font-mono` explicitly only when a
 surface deviates from the default sans.
 
-### HTML preload (optional but recommended)
+### No font preload
 
-```html
-<link rel="preload" href="/fonts/roboto/Roboto-Variable.woff2"           as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="/fonts/roboto-mono/Roboto-Mono-Variable.woff2" as="font" type="font/woff2" crossorigin>
-```
-
-Preload Roboto Serif only on pages that actually use it (typically
-longform / blog routes).
+Do not preload the body fonts. Measured on a slow phone, a preload delayed
+first paint by 200 to 700 ms: it competes with the CSS that blocks
+rendering, while `font-display: swap` already shows the text at once.
 
 ## Core principles
 

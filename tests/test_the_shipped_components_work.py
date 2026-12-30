@@ -225,8 +225,10 @@ def _config_colors() -> dict[str, str]:
 
     Reads the ``colors: {...}`` literal by walking keys and braces; that is all
     the config's shape requires, and it keeps the test free of a JS runtime.
+    The config left the starter's inline script for ``tailwind.config.js``
+    when the starter moved to a compiled sheet.
     """
-    text = STARTER.read_text(encoding="utf-8")
+    text = (SHIPPED / "tailwind.config.js").read_text(encoding="utf-8")
     start = text.index("colors: {") + len("colors: ")
     depth, i = 0, start
     while True:
@@ -408,3 +410,69 @@ def test_a_direction_is_logical_not_physical(page: Path) -> None:
         {f"{node.line}:{cls}" for node in _tree(page).walk() for cls in node.classes if _PHYSICAL.match(cls)}
     )
     assert not physical, f"{page.name}: physical direction classes {physical}"
+
+
+# ── Speed: what a slow phone pays for the starter head ─────────────────────
+#
+# Measured on deraison.ai on 2026-12-30 (1.6 Mbit/s, 150 ms RTT, cold cache):
+# the Tailwind Play CDN plus Google Fonts held first paint at about 7 s; a
+# compiled sheet and self-hosted WOFF2 brought it under half a second. A
+# compiled sheet placed where the CDN script was then lost specificity ties
+# to the page's own <style>, because the CDN injects its rules at the END of
+# <head>. Preloading the body font was tried and delayed first paint.
+
+STARTER_CSS = SHIPPED / "starter-page.css"
+STARTER_CONFIG = SHIPPED / "tailwind.config.js"
+
+
+def _head(path: Path) -> list[_Node]:
+    """The elements of ``<head>``, in document order."""
+    head = next(n for n in _tree(path).walk() if n.tag == "head")
+    return list(head.walk())[1:]
+
+
+def test_the_starter_compiles_nothing_in_the_browser() -> None:
+    """No Play CDN, no Google Fonts: both hold first paint on a slow phone."""
+    text = STARTER.read_text(encoding="utf-8")
+    for host in ("cdn.tailwindcss.com", "fonts.googleapis.com", "fonts.gstatic.com"):
+        assert host not in text, f"starter loads {host}"
+
+
+def test_the_compiled_sheet_comes_last_in_the_head() -> None:
+    """After every <style>, so it wins the ties the CDN used to win."""
+    head = _head(STARTER)
+    sheets = [n for n in head if n.tag == "link" and n.attrs.get("rel") == "stylesheet"]
+    assert sheets and sheets[-1].attrs["href"] == "./starter-page.css"
+    assert head.index(sheets[-1]) > max(i for i, n in enumerate(head) if n.tag == "style")
+
+
+def test_the_starter_preloads_no_font() -> None:
+    """A font preload competes with the CSS that blocks rendering; text swaps anyway."""
+    preloads = [n for n in _head(STARTER) if n.tag == "link" and n.attrs.get("rel") == "preload"
+                and n.attrs.get("as") == "font"]
+    assert not preloads, f"font preloads at lines {[n.line for n in preloads]}"
+
+
+@pytest.mark.parametrize("sheet", sorted(SHIPPED.rglob("*.css")), ids=_ids(sorted(SHIPPED.rglob("*.css"))))
+def test_every_font_face_swaps(sheet: Path) -> None:
+    """``block`` is the default: up to three seconds of invisible text."""
+    for block in re.findall(r"@font-face\s*\{[^}]*\}", sheet.read_text(encoding="utf-8")):
+        assert re.search(r"font-display\s*:\s*swap", block), f"{sheet.name}: {block[:80]}"
+
+
+def _selector(cls: str) -> str:
+    """The class as Tailwind writes it in a selector, escapes included."""
+    return "." + re.sub(r"([^A-Za-z0-9_-])", r"\\\1", cls)
+
+
+def test_the_compiled_sheet_holds_every_class_the_starter_uses() -> None:
+    """A class added to the page and not rebuilt into the sheet styles nothing."""
+    css = STARTER_CSS.read_text(encoding="utf-8")
+    used = {cls for node in _tree(STARTER).walk() for cls in node.classes}
+    missing = sorted(cls for cls in used if _selector(cls) not in css)
+    assert not missing, f"rebuild starter-page.css (see tailwind.config.js): {missing}"
+
+
+@pytest.mark.parametrize("name", ["starter-page.css", "tailwind.config.js"])
+def test_the_build_files_copy_is_the_shipped_copy(name: str) -> None:
+    assert (ROOT / "assets" / name).read_bytes() == (SHIPPED / name).read_bytes()

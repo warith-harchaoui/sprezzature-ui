@@ -164,12 +164,12 @@ Read `references/design-method.md` before any page or landing surface. It folds 
 
 ## Build vs prototype
 
-Tailwind has a build step. The skill emits **prototype-grade single-file deliverables** by default: fine for demos, mockups, internal tools and small landing pages, **not** for production sites at scale. Two paths:
+Tailwind has a build step. The starter ships with it already run.
 
-- **Prototype** (single-file demo, internal POC (proof of concept, a quick build that shows an idea works), throwaway, small landing): use the Tailwind Play CDN as shipped in `assets/starter-page.html`. Tailwind itself warns this is for prototyping only. The class names emitted by the skill are stable, so the same HTML works under the production path below.
-- **Production**: run **Tailwind CLI** (single command, no JS framework needed) or **Vite + Tailwind** over the emitted HTML before shipping. See `references/stack-tailwind.md`.
+- **Production, the default**: `assets/starter-page.html` links `starter-page.css`, compiled by the Tailwind CLI from `assets/tailwind.config.js` (the command sits at the top of that file). The `<link>` stays last in `<head>`, after the page's own `<style>`, because a sheet placed earlier loses the specificity ties the Play CDN used to win. Rebuild after adding a class. Fonts are self-hosted with `font-display: swap`, without a preload.
+- **Prototype only** (throwaway demo, POC (proof of concept, a quick build that shows an idea works)): swap that `<link>` for the Tailwind Play CDN plus `tailwind.config.js` as a script, as the file's header says. The CDN compiles the CSS in the browser at each page load. On a slow phone it held first paint near 7 s, which keeps it out of production.
 
-The "zero build, drop into Nginx / S3 / Pages" pitch only holds for the prototype path. A real production site needs the build step. State which path you are on in the project README so the next maintainer knows whether the CDN tag is intentional or a leftover.
+Images follow `references/ui-guidelines/foundations/images.md`. The hero gets `fetchpriority="high"` with `width` and `height`. Images below the first screen or inside a menu get `loading="lazy"`. `sprezzature-publish-audit` flags the Play CDN, Google Fonts, `@font-face` without `font-display` and these image rules in a built site.
 
 ## Workflow — every task
 
@@ -271,14 +271,14 @@ Load these only when needed.
 
 ## Assets
 
-- `assets/starter-page.html` — single-file bootstrap (Tailwind Play CDN, prototype-grade; swap to Tailwind CLI / Vite before shipping a real production site).
+- `assets/starter-page.html`: bootstrap page on a compiled sheet (`starter-page.css`, built from `tailwind.config.js`).
 - `assets/components/button.html`, `card.html`, `modal.html`, `form-field.html`, `nav.html`, `theme-toggle.html`, `figure-fullscreen.html` — component-shape primaries (one file per generic UI surface).
 - `assets/components/chart-bar.svg`, `chart-line.svg` — hand-authored SVG charts.
 - `assets/snippets/` — **law-keyed** snippet catalog (one file per mechanically-implementable Law of UX: Miller / Peak-End / Goal-Gradient / Doherty / Von Restorff / Jakob / Chunking / Zeigarnik). See `assets/snippets/INDEX.md` for the law ↔ snippet ↔ trigger-phrase mapping. Every snippet passes both `sprezzature-ux-laws` and `sprezzature-accessibility` auditors with zero findings; they are the make-side counterpart to `sprezzature-ux-laws-audit --fix`.
 - `assets/fonts/roboto/` — Roboto WOFF2 (Web Open Font Format 2, the compressed font file browsers download) + OFL (SIL Open Font License, which lets anyone use and ship the font for free) + `fonts.css` (sans). The `fonts.css` declares the `@font-face` blocks and also exposes the `--font-sans / --font-serif / --font-mono` custom properties and the base `html { font-family: var(--font-sans) }` / `code, pre, kbd, samp { font-family: var(--font-mono) }` wiring.
 - `assets/fonts/roboto-serif/` — Roboto Serif WOFF2 + OFL + `fonts.css` (serif).
 - `assets/fonts/roboto-mono/` — Roboto Mono WOFF2 + OFL + `fonts.css` (code / monospace).
-- The three-Roboto rule itself + the full wiring recipe (Tailwind config, `@import` ordering, HTML preload, fallback stacks) lives in `references/ui-guidelines/foundations/typography.md`; no per-asset README, per the Anthropic skill spec.
+- The three-Roboto rule itself + the full wiring recipe (Tailwind config, `@import` ordering, why no font preload, fallback stacks) lives in `references/ui-guidelines/foundations/typography.md`; no per-asset README, per the Anthropic skill spec.
 
 ## Scripts
 

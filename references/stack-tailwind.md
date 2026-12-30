@@ -2,8 +2,8 @@
 
 This skill emits Tailwind utility classes for all styling. Two valid setups:
 
-- **Play CDN** (`assets/starter-page.html` uses this): zero-config, fine for prototypes.
-- **Built CSS via Tailwind CLI or Vite**: recommended for production.
+- **Built CSS via Tailwind CLI or Vite**: the default. `assets/starter-page.html` links `starter-page.css`, compiled from `assets/tailwind.config.js`, last in `<head>`.
+- **Play CDN**: throwaway prototypes only. It compiles the CSS in the browser at each page load.
 
 ## Typography: the three-Roboto rule (generation default, not an audit rule)
 

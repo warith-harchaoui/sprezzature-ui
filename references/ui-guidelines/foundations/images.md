@@ -21,10 +21,11 @@
 2. **Decorative images**: `alt=""` and `role="presentation"`.
 3. **Informative images**: `alt="…"` describes the content, not the file (`alt="Person walking a dog"` not `alt="dog.png"`).
 4. **Responsive sources**: `srcset` + `sizes`, or `<picture>` for art direction / theme switching.
-5. **Lazy-load below the fold**: `loading="lazy" decoding="async"`.
-6. **Use modern formats** with fallback: AVIF → WebP → JPEG/PNG.
-7. **Theme-aware images**: `<picture>` with `media="(prefers-color-scheme: dark)"`.
-8. **Aspect ratio**: Tailwind `aspect-video`, `aspect-square`, or `aspect-[4/3]`.
+5. **Lazy-load below the fold**: `loading="lazy" decoding="async"`, menu images included.
+6. **The hero loads first**: `fetchpriority="high" loading="eager"` plus `width` and `height`.
+7. **Use modern formats** with fallback: AVIF → WebP → JPEG/PNG.
+8. **Theme-aware images**: `<picture>` with `media="(prefers-color-scheme: dark)"`.
+9. **Aspect ratio**: Tailwind `aspect-video`, `aspect-square`, or `aspect-[4/3]`.
 
 ## Patterns
 
@@ -37,7 +38,7 @@
   <source srcset="/hero.webp" type="image/webp">
   <img src="/hero.jpg" alt="Living room with warm sunset light"
        width="1600" height="900" class="aspect-video w-full rounded-2xl object-cover"
-       loading="lazy" decoding="async">
+       fetchpriority="high" loading="eager" decoding="async">
 </picture>
 ```
 
