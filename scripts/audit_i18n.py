@@ -10,6 +10,8 @@ Static audit half of the sprezzature-ui unified-i18n rule: translatable strings
 This script flags the two violations of that rule, deterministically and
 without a browser, a model, or the network:
 
+- I18N000 — a ``.py`` file that does not parse (a warning): nothing in it
+  was checked, so it is reported rather than passed as clean.
 - I18N001 — a translation dictionary embedded in JS / HTML: an object
   literal that maps locale codes (``en``, ``fr``, …) to strings, or a variable
   named ``i18n`` / ``translations`` / ``messages`` / ``locales`` / ``strings``
@@ -144,9 +146,10 @@ def _finding(
     Parameters
     ----------
     rule : str
-        Stable rule id (``I18N001`` / ``I18N002``).
+        Stable rule id (``I18N000`` / ``I18N001`` / ``I18N002``).
     severity : str
-        ``"error"`` — every i18n-in-code hit blocks by default.
+        ``"error"`` — every i18n-in-code hit blocks by default; ``"warning"``
+        for a file that could not be read (``I18N000``).
     path : str
         File the finding is in.
     line : int
@@ -243,13 +246,26 @@ def audit_py(path: Path) -> list[dict[str, Any]]:
     Returns
     -------
     list of dict
-        Findings; empty when prompts are loaded from a catalog.
+        Findings; empty when prompts are loaded from a catalog, one I18N000
+        warning when the file does not parse.
     """
     findings: list[dict[str, Any]] = []
     try:
         tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
-    except _UNPARSEABLE:
-        # Not valid Python (a template, a fragment) — nothing to audit.
+    except _UNPARSEABLE as exc:
+        # Not valid Python (a template, a fragment): nothing could be read, and
+        # an empty list would report a file the audit never saw as clean.
+        findings.append(
+            _finding(
+                "I18N000",
+                "warning",
+                str(path),
+                getattr(exc, "lineno", None) or 1,
+                f"could not parse this file as Python ({type(exc).__name__}), "
+                "so no prompt in it was checked.",
+                path.name,
+            )
+        )
         return findings
 
     def check(name: str, value: ast.expr, lineno: int) -> None:

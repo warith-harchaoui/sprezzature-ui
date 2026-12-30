@@ -27,10 +27,14 @@ from sprezzature_ui.api import MAX_SOURCE_CHARS, app  # noqa: E402
 
 
 @pytest.mark.parametrize("error", [ValueError, RecursionError, MemoryError, SyntaxError])
-def test_a_parser_failure_is_no_finding(
+def test_a_parser_failure_is_one_warning_not_a_clean_file(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, error: type[BaseException]
 ) -> None:
-    """Whatever ``ast.parse`` raises on unreadable source, the audit moves on."""
+    """Whatever ``ast.parse`` raises, the audit moves on and says it read nothing.
+
+    An empty list read as "no prompt inlined here" for a file the audit never
+    saw; the I18N000 warning keeps the gate from passing on it.
+    """
 
     def refuse(*_args: object, **_kwargs: object) -> None:
         raise error("unreadable")
@@ -38,7 +42,8 @@ def test_a_parser_failure_is_no_finding(
     monkeypatch.setattr(audit_i18n.ast, "parse", refuse)
     source = tmp_path / "x.py"
     source.write_text("PROMPT = 'a'\n")
-    assert audit_i18n.audit_py(source) == []
+    findings = audit_i18n.audit_py(source)
+    assert [(f["rule"], f["severity"]) for f in findings] == [("I18N000", "warning")]
     assert audit_i18n.extract_py(source) == []
 
 

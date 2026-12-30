@@ -57,6 +57,16 @@ def test_no_filename_makes_the_route_fail(filename: str) -> None:
     assert response.status_code == 200
 
 
+def test_a_python_file_that_does_not_parse_is_not_clean(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A syntax error used to give no finding, so exit 0 on a file never read."""
+    broken = tmp_path / "engine.py"
+    broken.write_text("PROMPT = 'a\n", encoding="utf-8")
+    assert audit_i18n.main([str(broken)]) == 1
+    assert "I18N000" in capsys.readouterr().out
+
+
 def test_a_lone_surrogate_in_the_source_does_not_fail_the_route() -> None:
     """Valid JSON, not encodable as UTF-8."""
     response = TestClient(app).post(
