@@ -65,10 +65,41 @@ def test_a_numeric_message_id_compiles(tmp_path: Path) -> None:
 def test_a_malformed_catalogue_is_one_line_not_a_traceback(
     tmp_path: Path, text: str, said: str
 ) -> None:
-    with pytest.raises(SystemExit) as stopped:
+    with pytest.raises(ValueError) as stopped:
         _compile(tmp_path, text)
     assert said in str(stopped.value)
     assert "i18n.yaml" in str(stopped.value)
+
+
+def test_a_library_caller_gets_an_exception_not_an_exit(tmp_path: Path) -> None:
+    """``load_catalog`` is exported: SystemExit is not an Exception, so a caller's
+    ``except Exception`` let it end their process."""
+    catalog = tmp_path / "i18n.yaml"
+    catalog.write_text("- a list\n", encoding="utf-8")
+    try:
+        i18n_make.load_catalog(catalog)
+    except Exception as exc:  # noqa: BLE001 — what a library caller writes
+        assert "mapping" in str(exc)
+    else:
+        pytest.fail("a list read as a catalogue")
+    with pytest.raises(FileNotFoundError):
+        i18n_make.compile_json(tmp_path / "absent.yaml")
+
+
+def test_the_commands_still_answer_a_bad_catalogue_in_one_line(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """i18n-make exits 1, the audit's --fix exits 2 with a failed envelope."""
+    catalog = tmp_path / "locales" / "i18n.yaml"
+    catalog.parent.mkdir(parents=True)
+    catalog.write_text("gui: [a, b]\n", encoding="utf-8")
+    assert i18n_make.main(["--dir", str(tmp_path), "--compile"]) == 1
+    assert "Error: ValueError:" in capsys.readouterr().err
+    js = tmp_path / "app.js"
+    js.write_text('const i18n = { en: "Save", fr: "Enregistrer" };\n', encoding="utf-8")
+    argv = ["--json", "--fix", "--catalog", str(catalog), str(js)]
+    assert audit_i18n.main(argv) == 2
+    assert json.loads(capsys.readouterr().out)["ok"] is False
 
 
 def test_fix_writes_into_empty_sections(tmp_path: Path) -> None:

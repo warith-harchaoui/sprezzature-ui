@@ -264,7 +264,7 @@ def test_compile_refuses_a_prompt_without_a_validated_locale(tmp_path: Path) -> 
     catalog.write_text(
         "locales: [en]\nprompts:\n  orphan:\n    en: do something\n", encoding="utf-8"
     )
-    with pytest.raises(SystemExit) as raised:
+    with pytest.raises(ValueError) as raised:
         i18n_make.compile_json(catalog)
     assert "validated" in str(raised.value)
 

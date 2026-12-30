@@ -438,19 +438,21 @@ def load_catalog(catalog: Path) -> dict[str, Any]:
 
     Raises
     ------
-    SystemExit
+    ValueError
         With one line naming the file and its fault, when the YAML does not
         parse or a section has the wrong shape. A traceback from deep inside
-        ``json`` gives a person nothing to act on.
+        ``json`` gives a person nothing to act on; the command line prints the
+        line as its ``Error:``. Not ``SystemExit``: this is a library export,
+        and an exit would end a caller's process past its ``except Exception``.
     """
     try:
         data = yaml.load(catalog.read_text(encoding="utf-8"), Loader=_CatalogLoader)  # noqa: S506
     except yaml.YAMLError as exc:
-        sys.exit(f"{catalog}: not valid YAML ({exc})")
+        raise ValueError(f"{catalog}: not valid YAML ({exc})") from exc
     if data is None:
         return {}
     if not isinstance(data, dict):
-        sys.exit(
+        raise ValueError(
             f"{catalog}: the catalogue is a mapping with locales:, gui: and "
             f"prompts:, and this file holds a {type(data).__name__}"
         )
@@ -460,7 +462,7 @@ def load_catalog(catalog: Path) -> dict[str, Any]:
             # `gui:` with nothing under it is an empty section, not an error.
             data[section] = kind()
         elif section in data and not isinstance(data[section], kind):
-            sys.exit(
+            raise ValueError(
                 f"{catalog}: `{section}:` takes a {'list' if kind is list else 'mapping'}, "
                 f"and here it holds a {type(data[section]).__name__}"
             )
@@ -561,19 +563,21 @@ def compile_json(catalog: Path) -> Path:
 
     Raises
     ------
-    SystemExit
-        If the catalog does not exist (run ``--init`` first), or if a prompt
-        cannot be resolved safely. The second is a compile error on purpose:
+    FileNotFoundError
+        If the catalog does not exist (run ``--init`` first).
+    ValueError
+        If the catalogue does not read (see :func:`load_catalog`) or a prompt
+        cannot be resolved safely. An unresolvable prompt is a compile error on purpose:
         neither runtime has a safe fallback for such a prompt, so letting it
         through would only move the failure to the first call that needs it —
         where it arrives as a model doing something subtly different.
     """
     if not catalog.exists():
-        sys.exit(f"No catalog at {catalog}. Run with --init first.")
+        raise FileNotFoundError(f"No catalog at {catalog}. Run with --init first.")
     data = load_catalog(catalog)
     problems = check_prompts(data)
     if problems:
-        sys.exit("\n".join(f"{catalog}: {message}" for message in problems))
+        raise ValueError("\n".join(f"{catalog}: {message}" for message in problems))
     out = catalog.with_suffix(".json")
     # Sort keys for a deterministic, diff-stable build artifact.
     out.write_text(
