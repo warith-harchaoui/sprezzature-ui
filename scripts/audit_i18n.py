@@ -686,6 +686,18 @@ def _build() -> click.Command:
         """Audit `paths`, and with ``--fix`` move what is found into `catalog`."""
         from os_helper.envelope import emit
 
+        # A file named on the command line that no rule reads used to be
+        # reported clean, exit 0: the gate passed on a file it never opened.
+        unread = [
+            p
+            for p in paths
+            if Path(p).is_file() and Path(p).suffix.lower() not in JS_EXTS + PY_EXTS
+        ]
+        if unread:
+            raise click.UsageError(
+                f"no rule reads {', '.join(unread)}: the audit reads "
+                f"{' '.join(JS_EXTS + PY_EXTS)} files."
+            )
         files = gather(list(paths))
         findings: list[dict[str, Any]] = []
         for f in files:

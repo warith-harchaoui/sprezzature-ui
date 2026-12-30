@@ -64,8 +64,9 @@ class AuditRequest(BaseModel):
         # Only its extension is used, and it is echoed in every finding.
         max_length=16_384,
         description="Name the source is reported under. Its **extension "
-                    "decides which rules run** — .js and .html are read for "
-                    "embedded translations, .py for inlined prompts.",
+        "decides which rules run** — .js and .html are read for "
+        "embedded translations, .py for inlined prompts; any "
+        "other extension is refused with 422.",
     )
 
 
@@ -117,8 +118,14 @@ def audit(request: AuditRequest) -> dict:
         # Only the extension is used. The name is the caller's to choose, and
         # "", ".." or a NUL byte answered 500 when it became a path on disk.
         suffix = Path(request.filename).suffix
-        audited = suffix.lower() in JS_EXTS + PY_EXTS
-        path = Path(scratch) / f"source{suffix if audited else ''}"
+        if suffix.lower() not in JS_EXTS + PY_EXTS:
+            # No rule reads it: a 200 with no finding would say the file is clean.
+            raise HTTPException(
+                status_code=422,
+                detail=f"no rule reads the extension {suffix!r}; the audit reads "
+                f"{' '.join(JS_EXTS + PY_EXTS)}. Name the file with one of these extensions.",
+            )
+        path = Path(scratch) / f"source{suffix}"
         # A lone surrogate is valid JSON and cannot be encoded as UTF-8.
         path.write_text(request.source, encoding="utf-8", errors="replace")
         findings = audit_path(path)

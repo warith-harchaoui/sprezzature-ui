@@ -48,13 +48,33 @@ def test_a_path_that_does_not_exist_is_a_usage_error(
     assert "0 findings" not in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("filename", ["", "..", "a.j\u0000s", "x" * 5000 + ".js", "a." + "y" * 5000])
+@pytest.mark.parametrize("filename", ["x" * 5000 + ".js", "a/../b.py", "web/App.JS"])
 def test_no_filename_makes_the_route_fail(filename: str) -> None:
     """The name is the caller's: it is reported back, and never becomes a path."""
     response = TestClient(app).post(
         "/v1/i18n-audit", json={"source": "X = 1\n", "filename": filename}
     )
     assert response.status_code == 200
+
+
+@pytest.mark.parametrize("filename", ["", "..", "a.j\u0000s", "a." + "y" * 5000, "notes.txt"])
+def test_a_filename_no_rule_reads_is_refused_with_422(filename: str) -> None:
+    """No rule runs on that extension: a 200 with no finding read as a clean file."""
+    response = TestClient(app).post("/v1/i18n-audit", json={"source": TABLE, "filename": filename})
+    assert response.status_code == 422
+    assert ".js" in response.json()["detail"]
+
+
+def test_a_named_file_no_rule_reads_is_a_usage_error(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``i18n-audit notes.txt`` read nothing; exit 0 said the file was clean."""
+    notes = tmp_path / "notes.txt"
+    notes.write_text(TABLE, encoding="utf-8")
+    with pytest.raises(SystemExit) as stopped:
+        audit_i18n.main([str(notes)])
+    assert stopped.value.code == 2
+    assert "0 findings" not in capsys.readouterr().out
 
 
 def test_a_python_file_that_does_not_parse_is_not_clean(
