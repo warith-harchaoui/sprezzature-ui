@@ -303,6 +303,40 @@ def test_fix_leaves_near_black_alone_without_a_token_or_on_a_background(tmp_path
     assert "body{background:#111}" in page.read_text(encoding="utf-8")
 
 
+def test_fix_keeps_crlf_line_endings(tmp_path: Path) -> None:
+    page = tmp_path / "p.html"
+    page.write_bytes(_page("\r\n<button>Send →</button>\r\n").encode("utf-8"))
+    written, _ = tells.fix_tells(page)
+    data = page.read_bytes()
+    assert written == 1
+    assert b"\r\n<button>Send</button>\r\n" in data
+
+
+def test_fix_leaves_a_file_that_is_not_utf8_untouched(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    page = tmp_path / "p.html"
+    # A Latin-1 é next to a UTF-8 arrow: a lenient read would rewrite both.
+    original = _page("<p>caf\xe9</p><button>Send ARROW</button>").encode("latin-1")
+    original = original.replace(b"ARROW", "→".encode())
+    page.write_bytes(original)
+    assert tells.fix_tells(page) == (0, [])
+    assert page.read_bytes() == original
+    assert "UTF-8" in capsys.readouterr().err
+
+
+def test_fix_survives_an_unreadable_linked_stylesheet(tmp_path: Path) -> None:
+    page = tmp_path / "p.html"
+    sheet = tmp_path / "site.css"
+    sheet.write_text("p{color:red}", encoding="utf-8")
+    sheet.chmod(0)  # the page links it, nobody can read it
+    page.write_text(
+        _page("<button>Send →</button>", '<link rel="stylesheet" href="site.css">'),
+        encoding="utf-8",
+    )
+    assert tells.fix_tells(page)[0] == 1
+
+
 # ── Surfaces ───────────────────────────────────────────────────────────────
 
 

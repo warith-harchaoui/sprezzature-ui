@@ -1025,13 +1025,22 @@ def fix_tells(path: Path) -> tuple[int, list[str]]:
         How many repairs were written, and one note per repair.
     """
     path = Path(path)
-    source = path.read_text(encoding="utf-8", errors="replace")
+    # Strict UTF-8 and the line endings as written: a lenient read would turn
+    # Latin-1 bytes into U+FFFD and CRLF into LF in the file written back.
+    try:
+        source = path.read_bytes().decode("utf-8")
+    except UnicodeDecodeError:
+        print(f"{path}: not UTF-8, left as it is", file=sys.stderr)
+        return 0, []
     root, styles = parse_html(source)
     sheet = Stylesheet()
     for css, line in styles:
         read_css(css, str(path), line, sheet)
     for linked in _local_stylesheets(root, path.resolve().parent):
-        read_css(linked.read_text(encoding="utf-8", errors="replace"), str(linked), 1, sheet)
+        try:
+            read_css(linked.read_text(encoding="utf-8", errors="replace"), str(linked), 1, sheet)
+        except OSError:
+            continue  # an unreadable stylesheet is one the page does not get either
 
     notes: list[str] = []
     edits: list[tuple[int, int, str]] = []
@@ -1066,7 +1075,7 @@ def fix_tells(path: Path) -> tuple[int, list[str]]:
             notes.append(f"{path}: TELL005 {count} near-black text colour(s) now var({token})")
             written += count
     if written:
-        path.write_text(source, encoding="utf-8")
+        path.write_text(source, encoding="utf-8", newline="")
     return written, notes
 
 
