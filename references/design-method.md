@@ -107,7 +107,7 @@ Words make a screen easier to understand and use. They are not decoration.
 | `TELL007` | 01/02/03 markers on three or more siblings outside an `<ol>` |
 | `TELL008` | four or more sibling cards sharing one radius with one shadow |
 | `TELL009` | one entrance animation on three or more sections |
-| `TELL010` | vague microcopy: a button, or a link standing alone, labelled `Submit`, `Learn more`, `Click here`, `En savoir plus`, `Cliquez ici` |
+| `TELL010` | vague microcopy: a button, or a link standing alone, labelled `Submit`, `Envoyer`, `Learn more`, `Click here`, `En savoir plus`, `Cliquez ici` |
 | `TELL011` | a heading, link or button opening on filler (`Welcome to`, `Discover`, `Bienvenue sur`, `Découvrez`, `Voici`) instead of front-loading its subject |
 | `TELL012` | raw colour: a literal (`#1d4ed8`, `rgb(…)`) or a hue-named token (`var(--blue-500)`) on a page that keeps colour tokens, instead of a semantic token named for its role (`--text`, `--surface`, `--accent`, `--danger`) |
 

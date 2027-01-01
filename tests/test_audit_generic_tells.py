@@ -267,14 +267,16 @@ def test_a_label_that_names_no_action_is_flagged_in_both_languages() -> None:
     body = (
         "<div><a href='/a'>Learn more</a></div><button type='submit'>Submit</button>"
         "<p><a href='/b'>En savoir plus</a></p><input type='submit' value='Valider'>"
+        "<button type='submit'>Envoyer</button>"
     )
-    assert _rules(_page(body)) == ["TELL010"] * 4
+    assert _rules(_page(body)) == ["TELL010"] * 5
 
 
 def test_a_label_that_names_its_action_passes() -> None:
     body = (
         "<a href='/r'>Read the 2026 report</a><button type='submit'>Book a call</button>"
         "<a href='/t'>Télécharger le rapport</a><a href='/m'>More than a map</a>"
+        "<button type='submit'>Envoyer le message</button>"
     )
     assert _rules(_page(body)) == []
 
@@ -321,7 +323,7 @@ def test_fix_strips_the_arrow_and_keeps_the_link(tmp_path: Path) -> None:
     page.write_text(
         _page(
             '<a href="/pro">See the Studio <span aria-hidden="true">&rarr;</span></a>'
-            "<button>Send →</button>"
+            "<button>Send the message →</button>"
         ),
         encoding="utf-8",
     )
@@ -329,7 +331,7 @@ def test_fix_strips_the_arrow_and_keeps_the_link(tmp_path: Path) -> None:
     text = page.read_text(encoding="utf-8")
     assert written == 2 and len(notes) == 2
     assert '<a href="/pro">See the Studio</a>' in text
-    assert "<button>Send</button>" in text
+    assert "<button>Send the message</button>" in text
     assert tells.audit_tells(page) == []
 
 
@@ -358,11 +360,11 @@ def test_fix_leaves_near_black_alone_without_a_token_or_on_a_background(tmp_path
 
 def test_fix_keeps_crlf_line_endings(tmp_path: Path) -> None:
     page = tmp_path / "p.html"
-    page.write_bytes(_page("\r\n<button>Send →</button>\r\n").encode("utf-8"))
+    page.write_bytes(_page("\r\n<button>Send the message →</button>\r\n").encode("utf-8"))
     written, _ = tells.fix_tells(page)
     data = page.read_bytes()
     assert written == 1
-    assert b"\r\n<button>Send</button>\r\n" in data
+    assert b"\r\n<button>Send the message</button>\r\n" in data
 
 
 def test_fix_leaves_a_file_that_is_not_utf8_untouched(
@@ -384,7 +386,7 @@ def test_fix_survives_an_unreadable_linked_stylesheet(tmp_path: Path) -> None:
     sheet.write_text("p{color:red}", encoding="utf-8")
     sheet.chmod(0)  # the page links it, nobody can read it
     page.write_text(
-        _page("<button>Send →</button>", '<link rel="stylesheet" href="site.css">'),
+        _page("<button>Send the message →</button>", '<link rel="stylesheet" href="site.css">'),
         encoding="utf-8",
     )
     assert tells.fix_tells(page)[0] == 1

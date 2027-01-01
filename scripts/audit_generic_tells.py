@@ -40,7 +40,7 @@ for the device alone.
   keyframe or ``data-aos``) on three or more ``section`` elements.
 - ``TELL010`` vague microcopy: a button, or a link standing alone, whose
   whole label says nothing of what it does (``Submit``, ``Learn more``, ``Click here``,
-  ``En savoir plus``, ``Cliquez ici``). Microcopy is the small text of an
+  ``Envoyer``, ``En savoir plus``, ``Cliquez ici``). Microcopy is the small text of an
   interface, labels and buttons first; its label is the last thing a
   reader checks before acting.
 - ``TELL011`` filler first: a heading, a link or a button that opens on
@@ -957,8 +957,10 @@ VAGUE_LABELS: frozenset[str] = frozenset(
         "go",
         "this link",
         "link",
+        "send",
         "valider",
         "soumettre",
+        "envoyer",
         "cliquez ici",
         "cliquez",
         "ici",
