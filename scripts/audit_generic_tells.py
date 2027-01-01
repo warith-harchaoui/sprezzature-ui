@@ -38,6 +38,23 @@ for the device alone.
   and the same shadow.
 - ``TELL009`` section entrance: the same entrance animation (class,
   keyframe or ``data-aos``) on three or more ``section`` elements.
+- ``TELL010`` vague microcopy: a button, or a link standing alone, whose
+  whole label says nothing of what it does (``Submit``, ``Learn more``, ``Click here``,
+  ``En savoir plus``, ``Cliquez ici``). Microcopy is the small text of an
+  interface, labels and buttons first; its label is the last thing a
+  reader checks before acting.
+- ``TELL011`` filler first: a heading, a link or a button that opens on
+  words carrying no information (``Welcome to``, ``Discover``, ``Click here
+  to``, ``Bienvenue sur``, ``Découvrez``, ``Voici``). A reader scanning a
+  page reads the first two words of a line; front-loading puts the
+  information there.
+- ``TELL012`` raw colour: a page that keeps colour tokens (custom
+  properties) yet sets a text or background colour with a literal
+  (``#1d4ed8``, ``rgb(…)``) or with a token named after its hue
+  (``var(--blue-500)``). A semantic token names the role
+  (``--accent``, ``--danger``, ``--surface``): the dark theme and a
+  rebrand change the token once; a literal or a hue name keeps the old
+  colour where it was typed. Near-black is left to ``TELL005``.
 
 Output is one line per finding (``path:line: RULE message. Fix: ...``) or a
 JSON array (``--json``), and an exit code: 0 clean, 1 on any finding, 2 on a
@@ -114,6 +131,19 @@ RULES: dict[str, tuple[str, str]] = {
     "TELL009": (
         "section entrance",
         "keep one orchestrated motion moment and let the other sections appear still",
+    ),
+    "TELL010": (
+        "vague microcopy",
+        "name the action and its object: 'Download the report', 'Book a call', "
+        "'Télécharger le rapport'",
+    ),
+    "TELL011": (
+        "filler first",
+        "cut the opening words so the line starts on what it is about",
+    ),
+    "TELL012": (
+        "raw colour",
+        "use the semantic token for the role (--text, --surface, --accent, --danger), or add one",
     ),
 }
 
@@ -912,6 +942,142 @@ def _rule_entrance(root: Node, sheet: Stylesheet, path: str) -> list[dict[str, A
 # ── Entry points ───────────────────────────────────────────────────────────
 
 
+#: Labels that name no action, compared lowercase, punctuation stripped.
+VAGUE_LABELS: frozenset[str] = frozenset(
+    {
+        "submit",
+        "click here",
+        "click",
+        "here",
+        "learn more",
+        "read more",
+        "more",
+        "more info",
+        "details",
+        "go",
+        "this link",
+        "link",
+        "valider",
+        "soumettre",
+        "cliquez ici",
+        "cliquez",
+        "ici",
+        "en savoir plus",
+        "lire la suite",
+        "plus",
+        "voir plus",
+        "détails",
+        "ce lien",
+        "lien",
+    }
+)
+
+#: Openings that carry no information, lowercase, matched at the start of a line.
+FILLER_OPENINGS: tuple[str, ...] = (
+    "welcome to ",
+    "click here to ",
+    "click here for ",
+    "here is ",
+    "here are ",
+    "discover ",
+    "introducing ",
+    "check out ",
+    "in this article",
+    "in this section",
+    "bienvenue sur ",
+    "bienvenue à ",
+    "bienvenue dans ",
+    "cliquez ici pour ",
+    "découvrez ",
+    "voici ",
+    "dans cet article",
+    "dans cette section",
+)
+
+#: A colour written as a value rather than a token.
+_COLOUR_LITERAL = re.compile(
+    r"#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6}|[0-9a-fA-F]{3,4})\b|\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(",
+    re.I,
+)
+
+#: A token named after a hue or a scale step, not after a role.
+_HUE_TOKEN = re.compile(
+    r"var\(\s*--(?:color-)?(?:red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|"
+    r"indigo|violet|purple|fuchsia|pink|rose|slate|gray|grey|zinc|neutral|stone|black|white)"
+    r"(?:-\d{2,3})?\s*[,)]",
+    re.I,
+)
+
+
+def _label(node: Node) -> str:
+    """The visible label of an action, lowercase, outer punctuation stripped."""
+    text = node.attrs.get("value", "") if node.tag == "input" else node.text()
+    text = re.sub(r"\s+", " ", text).strip().lower()
+    return text.strip(" .!?:…»«\"'").strip(_ARROWS).strip()
+
+
+def _in_a_sentence(node: Node) -> bool:
+    """Whether a link runs inside a line of text, which gives it its meaning."""
+    if node.tag != "a" or node.parent is None:
+        return False
+    around = re.sub(r"\s+", " ", node.parent.text()).strip()
+    return len(around) > len(re.sub(r"\s+", " ", node.text()).strip()) + 3
+
+
+def _rule_vague_label(root: Node, path: str) -> list[dict[str, Any]]:
+    """TELL010: a standalone link or a button whose label names no action."""
+    return [
+        _finding("TELL010", path, node.line, f"label {_label(node)!r} names no action", node.text())
+        for node in root.walk()
+        if _is_action(node) and _label(node) in VAGUE_LABELS and not _in_a_sentence(node)
+    ]
+
+
+def _rule_filler_first(root: Node, path: str) -> list[dict[str, Any]]:
+    """TELL011: a heading or an action that opens on filler words."""
+    out = []
+    for node in root.walk():
+        if not (node.tag in ("h1", "h2", "h3") or _is_action(node)):
+            continue
+        text = re.sub(r"\s+", " ", node.text()).strip()
+        low = text.lower().replace("\u00a0", " ")
+        opening = next((f for f in FILLER_OPENINGS if low.startswith(f)), None)
+        if opening and len(low) > len(opening):
+            out.append(_finding("TELL011", path, node.line, f"opens on {opening.strip()!r}", text))
+    return out
+
+
+def _bypasses_tokens(value: str) -> bool:
+    """A colour value typed as a literal or a hue token; near-black is TELL005's."""
+    if any(is_near_black(h) for h in _HEX.findall(value)):
+        return False
+    return bool(_COLOUR_LITERAL.search(value) or _HUE_TOKEN.search(value))
+
+
+def _rule_raw_colour(root: Node, sheet: Stylesheet, path: str) -> list[dict[str, Any]]:
+    """TELL012: a colour set beside the page's tokens instead of through one."""
+    if not any(_COLOUR_LITERAL.search(v) for v in sheet.tokens.values()):
+        return []  # no colour tokens: there is no system to bypass
+    out = []
+    for node in root.walk():
+        for cls in node.classes:
+            for prop, value in sheet.by_class.get(cls, {}).items():
+                if prop in _COLOUR_PROPS and _bypasses_tokens(value):
+                    out.append(_finding("TELL012", path, node.line, f"class {cls}: {value}", cls))
+        for prop, value in _declarations(node.attrs.get("style", "")).items():
+            if prop in _COLOUR_PROPS and _bypasses_tokens(value):
+                out.append(_finding("TELL012", path, node.line, f"inline {prop}: {value}", value))
+    # Same split as TELL005: a class rule is reported on the element using it.
+    for origin, line, selector, prop, value in sheet.colours:
+        if not _CLASS_IN_COMPOUND.search(selector) and _bypasses_tokens(value):
+            out.append(
+                _finding(
+                    "TELL012", origin, line, f"{selector.strip()[:60]} {{ {prop}: {value} }}", value
+                )
+            )
+    return out
+
+
 def audit_tells_html(
     source: str,
     path: str = "page.html",
@@ -960,6 +1126,9 @@ def audit_tells_html(
         *_rule_numbered(root, path),
         *_rule_card_kit(root, sheet, path),
         *_rule_entrance(root, sheet, path),
+        *_rule_vague_label(root, path),
+        *_rule_filler_first(root, path),
+        *_rule_raw_colour(root, sheet, path),
     ]
     return sorted(findings, key=lambda f: (f["path"] != path, f["line"], f["rule"]))
 

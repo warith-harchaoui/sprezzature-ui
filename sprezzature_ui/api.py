@@ -163,14 +163,17 @@ class TellsRequest(BaseModel):
     operation_id="audit_tells",
     summary="Find the template chrome that marks a page as generated",
     description=(
-        "Audit one HTML page for nine generic design tells: spaced-capital "
+        "Audit one HTML page for generic design tells: spaced-capital "
         "eyebrows above most headings (TELL001), A · B · C meta strings "
         "(TELL002), WORD \u2014 fragment labels (TELL003), an arrow appended to "
         "a link or button (TELL004), tinted near-black text or background "
         "(TELL005), one accented word in a headline (TELL006), 01/02/03 "
         "markers outside an <ol> (TELL007), four or more identical rounded "
-        "shadowed cards (TELL008) and one entrance animation on three or more "
-        "sections (TELL009). Each finding carries its rule, line and a "
+        "shadowed cards (TELL008), one entrance animation on three or more "
+        "sections (TELL009), vague microcopy such as 'Learn more' (TELL010), "
+        "a heading or label opening on filler instead of its subject "
+        "(TELL011) and a raw colour beside the page's semantic tokens "
+        "(TELL012). Each finding carries its rule, line and a "
         "one-line fix. Post the linked CSS in `stylesheets` for the rules "
         "that read styles."
     ),

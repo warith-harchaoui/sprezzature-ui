@@ -6,6 +6,21 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [1.5.0] — unreleased
 
+### Added
+
+- `sprezzature-ui-audit-tells` reads three more tells. `TELL010` reports a
+  button, or a link standing alone, whose label names no action (`Submit`,
+  `Learn more`, `En savoir plus`); a link inside a sentence takes its
+  meaning from the sentence and is left alone. `TELL011` reports a heading,
+  link or button that opens on filler (`Welcome to`, `Découvrez`, `Voici`)
+  instead of its subject. `TELL012` reports a literal colour or a hue token
+  (`var(--blue-500)`) on a page that keeps colour tokens, where a semantic
+  token names the role.
+- The references name the vocabulary a prompt uses for these ideas:
+  microcopy, front-loading, semantic tokens, affordance, optical centre,
+  gaze cueing (`ux-psychology.md`), HiDPI and the blurred placeholder
+  (`ui-guidelines/foundations/images.md`). The trigger catalogue lists them.
+
 ### Changed (breaking)
 
 The command lines follow the suite's CLI contract (lot 7, 2026-12-28), which

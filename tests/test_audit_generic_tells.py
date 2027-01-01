@@ -260,6 +260,59 @@ def test_a_loop_animation_is_not_an_entrance() -> None:
     assert _rules(_page(body)) == []
 
 
+# ── TELL010 vague microcopy ────────────────────────────────────────────────
+
+
+def test_a_label_that_names_no_action_is_flagged_in_both_languages() -> None:
+    body = (
+        "<div><a href='/a'>Learn more</a></div><button type='submit'>Submit</button>"
+        "<p><a href='/b'>En savoir plus</a></p><input type='submit' value='Valider'>"
+    )
+    assert _rules(_page(body)) == ["TELL010"] * 4
+
+
+def test_a_label_that_names_its_action_passes() -> None:
+    body = (
+        "<a href='/r'>Read the 2026 report</a><button type='submit'>Book a call</button>"
+        "<a href='/t'>Télécharger le rapport</a><a href='/m'>More than a map</a>"
+    )
+    assert _rules(_page(body)) == []
+
+
+# ── TELL011 filler first ───────────────────────────────────────────────────
+
+
+def test_a_heading_that_opens_on_filler_is_flagged() -> None:
+    body = "<h1>Welcome to Acme maps</h1><h2>Découvrez nos cartes</h2><a href='/x'>Click here to download</a>"
+    assert _rules(_page(body)) == ["TELL011"] * 3
+
+
+def test_a_heading_that_opens_on_its_subject_passes() -> None:
+    body = "<h1>Maps a newsroom can publish</h1><h2>Cartes de situation</h2><p>Welcome to the page.</p>"
+    assert _rules(_page(body)) == []
+
+
+# ── TELL012 raw colour ─────────────────────────────────────────────────────
+
+TOKENS = "<style>:root{--text:#1d1d1f;--accent:#0a66c2;--blue-500:#3b82f6}</style>"
+
+
+def test_a_literal_or_a_hue_token_beside_the_tokens_is_flagged() -> None:
+    head = TOKENS + "<style>h1{color:#0a66c2}.cta{background:var(--blue-500)}</style>"
+    body = (
+        "<h1>Maps</h1><a class='cta' href='/x'>Book a call</a><p style='color:rgb(200,0,0)'>x</p>"
+    )
+    assert _rules(_page(body, head)) == ["TELL012"] * 3
+
+
+def test_a_role_token_or_a_page_without_tokens_passes() -> None:
+    head = TOKENS + "<style>h1{color:var(--text)}.cta{background:var(--accent)}</style>"
+    body = "<h1>Maps</h1><a class='cta' href='/x'>Book a call</a>"
+    assert _rules(_page(body, head)) == []
+    # No colour tokens at all: a literal is the page's only system.
+    assert _rules(_page("<h1>Maps</h1>", "<style>h1{color:#0a66c2}</style>")) == []
+
+
 # ── Repairs ────────────────────────────────────────────────────────────────
 
 

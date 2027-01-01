@@ -29,4 +29,12 @@ Not this one when: the thing to wrap is a command-line tool (sprezzature-cli-gui
 - `settings page`
 - `i18n to YAML`
 - `audit i18n`
+- `microcopy`
+- `vague button label`
+- `front-loading`
+- `semantic tokens`
+- `design tokens`
+- `affordance`
+- `optical center`
+- `gaze cueing`
 

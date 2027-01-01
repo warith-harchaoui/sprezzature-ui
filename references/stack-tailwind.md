@@ -189,7 +189,7 @@ module.exports = {
 
 ## Conventions
 
-1. **Semantic tokens only.** Never `bg-[#0088FF]`, always `bg-brand-blue`.
+1. **Semantic tokens only.** Never `bg-[#0088FF]`, always `bg-brand-blue`. A semantic token names a role (`--text`, `--surface`, `--accent`, `--danger`); a primitive names a hue (`--blue-500`). Components read roles, roles read primitives, so the dark theme or a rebrand changes one line. `sprezzature-ui-audit-tells` reports a literal or a hue token used beside the page's tokens (`TELL012`).
 2. **`dark:` peer for every meaningful color utility**: no orphan light-only classes.
 3. **Spacing scale**: `0.5 / 1 / 2 / 3 / 4 / 5 / 6 / 8 / 10 / 12 / 16`. No `gap-7`, no `p-9`.
 4. **Order of utilities**: layout → spacing → sizing → typography → color → effects → state. Use Prettier with `prettier-plugin-tailwindcss` to enforce.

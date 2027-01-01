@@ -26,6 +26,8 @@
 7. **Use modern formats** with fallback: AVIF → WebP → JPEG/PNG.
 8. **Theme-aware images**: `<picture>` with `media="(prefers-color-scheme: dark)"`.
 9. **Aspect ratio**: Tailwind `aspect-video`, `aspect-square`, or `aspect-[4/3]`.
+10. **HiDPI**: a raster file at least twice the width of its box, or a `srcset` with a `2x` candidate. A 2x screen draws one CSS pixel with four device pixels; a 1x file reads soft. `sprezzature-publish-audit` reports the gap (`SITE025`) and a box whose ratio disagrees with the file's (`SITE026`).
+11. **Placeholder while loading**: a blurred preview in the image's own box, the job BlurHash does. Without a decoder script, a 16 px version of the image inlined as a `data:` URI in its CSS `background`, stretched by the browser. `sprezzature-publish md_to_html` writes it on every local image.
 
 ## Patterns
 

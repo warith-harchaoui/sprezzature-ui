@@ -31,12 +31,17 @@ Organised by the cognitive step a user is in.
 | Aesthetic-Usability | Functional but unpolished | Add polish without sacrificing clarity |
 | Banner Blindness | Content styled like an ad strip | Restyle as content, not promo |
 | Fitts corollary (edges) | High-frequency desktop action mid-screen | Move to a screen edge or corner |
+| Gaze Cueing | A photo of a face near the call to action | Turn the gaze toward the action; a face looking out of the frame takes the reader with it |
+| Affordance | A control that looks like text, or text styled like a control | Give each control its visible cue (underline, button shape, chevron); take the cue off what does nothing |
+| Optical Centre | A lone element centred by its box (empty state, hero line, dialog copy, play icon) | Lift it a few percent above the geometric centre; nudge a play triangle right of centre |
+| Front-loading | Headings, links, list items a reader scans | Open on the word that carries the information (`TELL011`) |
 
 ## 2. Meaning: what the user fills in
 
 | Principle | Trigger | Action |
 |---|---|---|
 | Mental Model | Action name diverges from convention | Rename to match (Save = save, Delete = delete) |
+| Microcopy | A button or link labelled `Submit`, `Learn more`, `Click here` | Verb plus object, naming the outcome (`Download the report`) (`TELL010`) |
 | Familiarity Bias | Custom control where a native one exists | Use the native control |
 | Social Proof | Generic logo wall | Replace with named customers + numbers |
 | Scarcity | "Only N left" claim | Only ship if true; never fake |
