@@ -36,5 +36,4 @@ Not this one when: the thing to wrap is a command-line tool (sprezzature-cli-gui
 - `design tokens`
 - `affordance`
 - `optical center`
-- `gaze cueing`
 
