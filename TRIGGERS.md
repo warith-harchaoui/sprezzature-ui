@@ -32,6 +32,16 @@ unbounded; the things this package deals with are not.
 > is the answer. The same holds right after such a file was written: a
 > label just hardcoded in a JavaScript object, a prompt just put in a
 > Python constant.
+>
+> **A page already written, whose design is in question.** Its nouns are
+> eyebrow, button label, microcopy (the small text of an interface, labels
+> and buttons first), front-loading (the subject in a line's first two
+> words), colour token, semantic token (a token named for its role, such as
+> `--accent`, rather than for its hue), card, section entrance, inline
+> link, affordance (what a thing shows of how to use it), hero and optical
+> centre (the point a little above the middle where the eye places a
+> box's centre). `sprezzature-ui-audit-tells` reads them from the HTML and
+> its local CSS.
 
 If the noun is neither a screen nor a string catalogue, this package is
 not the answer. The neighbours below say which one is.
@@ -46,6 +56,7 @@ This is the distinction to get right before routing anything here.
 |---|---|---|
 | **Writing the interface** | the model | read `SKILL.md` and the files in `references/`, copy from `assets/components/` and `assets/snippets/`, then write the HTML; `sprezzature-ui-skill --install` puts that folder where the agent reads it |
 | **Finding hardcoded strings** | this package | `sprezzature-ui-i18n-audit`, or the `audit_i18n` MCP tool |
+| **Finding the tells of a generated page** | this package | `sprezzature-ui-audit-tells`, or the `audit_tells` MCP tool |
 | **Building the catalogue** | this package | `sprezzature-ui-i18n-make` |
 
 No route over HTTP (HyperText Transfer Protocol, the language a browser
@@ -63,12 +74,15 @@ Roboto Serif and Roboto Mono, self-hosted.
 |---|---|
 | `sprezzature-ui-i18n-audit` | "Which strings in this tree belong in a catalogue?" Reports `I18N001` (a translation table in JavaScript or HTML) and `I18N002` (a prompt constant in Python). Exit 1 on any finding. |
 | `sprezzature-ui-i18n-audit --fix` | "Move them into the catalogue." Writes `locales/i18n.yaml` (or `--catalog PATH`) and prints the call to paste. It does not rewrite the call site, and still exits 1. |
+| `sprezzature-ui-audit-tells` | "Does this page look generated, or hide how to use it?" Reports `TELL001` to `TELL014`: spaced-capital eyebrows, `A · B · C` meta strings, arrows appended to links, tinted near-black, card kits, a vague label (`Learn more`, `Send`), a line that opens on filler instead of its subject, a raw colour beside the page's semantic tokens, a link inside a sentence stripped of its underline (`TELL013`), content centred on the geometric middle of a full-height box (`TELL014`). Exit 1 on any finding. |
+| `sprezzature-ui-audit-tells --fix` | "Repair what needs no decision." Strips the trailing arrow, points a near-black text colour at the page's text token, gives a link in a sentence its underline back and adds `pb-[10vh]` to a centred full-height box. |
 | `sprezzature-ui-i18n-make` | "Set up the catalogue and the code that reads it." Scaffolds `locales/i18n.yaml`, compiles `locales/i18n.json`, emits `locales/i18n.js` and `locales/i18n_prompts.py`. One step alone with `--init`, `--compile`, `--emit-loader` or `--emit-python`. |
 | `sprezzature-ui tools` | "What does this package offer, and can it run here?" Lists both tools with their status. |
 | `sprezzature-ui-mcp` | "Expose the audit to an MCP host." Serves the HTTP app with the MCP endpoint at `/mcp`. |
 | `sprezzature-ui-skill` (or `sprezzature-ui skill`) | "Is the skill my agent reads the one this package ships?" Reports in step or which files differ; `--install` copies it into `~/.claude/skills/sprezzature-ui` (`--agent opencode` for `~/.opencode/skills`), `--path` prints where `pip` put it. |
 | `health` (MCP tool, `GET /health`) | "Is this server up, and which version?" |
 | `audit_i18n` (MCP tool, `POST /v1/i18n-audit`) | The audit over the network: one file's text and its filename in, findings out. |
+| `audit_tells` (MCP tool, `POST /v1/audit-tells`) | The tells audit over the network: a page's HTML in, with its CSS in `stylesheets`, findings out. |
 
 ---
 
@@ -82,6 +96,8 @@ you run by typing a command in a terminal) in click, the HTTP API
 | Job | CLI | MCP tool | HTTP route | Library |
 |---|---|---|---|---|
 | Find hardcoded strings | `sprezzature-ui-i18n-audit` | `audit_i18n` | `POST /v1/i18n-audit` | `gather`, `audit_path`, `audit_js`, `audit_py` |
+| Find the tells of a page | `sprezzature-ui-audit-tells` | `audit_tells` | `POST /v1/audit-tells` | `audit_tells`, `audit_tells_html`, `count_by_rule` |
+| Repair the mechanical tells | `sprezzature-ui-audit-tells --fix` | none, it writes files | none | `fix_tells` |
 | Move them to the catalogue | `sprezzature-ui-i18n-audit --fix` | none, it writes files | none | none |
 | Scaffold and compile the catalogue, emit the loaders | `sprezzature-ui-i18n-make` | none, it writes files | none | `scaffold`, `compile_json`, `emit_loader`, `emit_python` |
 | Check the server | none | `health` | `GET /health` | none |
@@ -105,19 +121,26 @@ surface, the skill included. There are no feature extras.
 
 ## Which neighbour, for the question after this one
 
-Four different questions get asked about the same page. They do not
-substitute for one another, and this package answers only the first.
+The same page raises the questions below, which do not substitute for
+one another. This package answers the first.
 
 | The question | Package | MCP tool |
 |---|---|---|
-| **How should it be built?** stack, tokens, typography, layout | sprezzature-ui | the references, plus `audit_i18n` |
+| **How should it be built?** stack, tokens, typography, layout | sprezzature-ui | the references, plus `audit_tells` and `audit_i18n` |
 | **Is it accessible?** missing alt, unlabelled inputs, heading order | sprezzature-accessibility | `lint_html` |
 | **Is it legible?** contrast, colour-blind safety | sprezzature-colors | `check_contrast`, `simulate_color_blindness` |
 | **Is it usable?** too many choices, targets too small, no feedback | sprezzature-ux-laws | `audit_interface` |
 
 A page can pass any one and fail the others. When someone asks a broad
-"review my UI (user interface)", run the other three and say which found what; this one has
-nothing mechanical to add to that review beyond the strings.
+"review my UI (user interface)", run every row and say which found what.
+This package brings `audit_tells` (the tells, the affordance of inline
+links, the optical centre) and `audit_i18n` (the strings).
+
+Some findings belong to a neighbour and are not reported twice. Underlined
+text that is no link is `text-underline-not-link` in
+sprezzature-accessibility. Whether a face in a picture looks towards the
+call to action (gaze cueing) takes the picture itself, which this audit
+does not open.
 
 Two more boundaries. A command-line tool that needs a screen in front of it
 goes to sprezzature-cli-gui. Markdown that must become a site goes to
@@ -127,7 +150,7 @@ sprezzature-publish.
 
 ## What this cannot see, and say so when you report
 
-The audit reads source. It finds a translation table sitting in JavaScript
+The i18n audit reads source. It finds a translation table sitting in JavaScript
 and a prompt sitting in Python, and it says where. It cannot tell whether
 the translations are any good, whether a string is user-facing at all, or
 whether the interface around them works.
@@ -137,6 +160,13 @@ judgement. `I18N002` fires only on names containing `PROMPT` or
 `INSTRUCTION`; a prompt stored under another name is not seen. Report the
 findings as evidence, never as a verdict. "Nothing fired" means exactly
 that, not "this interface is ready to ship".
+
+The tells audit reads the HTML and its local CSS, without a browser.
+Unable to resolve colours, it reports a link without underline even when a
+contrast of 3:1 with the text around it (WCAG technique G183) would pass.
+`check_contrast` in sprezzature-colors measures it, with the link colour
+against the text colour. The audit also reads a descendant rule such as
+`nav a` as a rule on all the links of the page.
 
 ---
 

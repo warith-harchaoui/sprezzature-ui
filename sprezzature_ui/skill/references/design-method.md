@@ -110,5 +110,7 @@ Words make a screen easier to understand and use. They are not decoration.
 | `TELL010` | vague microcopy: a button, or a link standing alone, labelled `Submit`, `Envoyer`, `Learn more`, `Click here`, `En savoir plus`, `Cliquez ici` |
 | `TELL011` | a heading, link or button opening on filler (`Welcome to`, `Discover`, `Bienvenue sur`, `Découvrez`, `Voici`) instead of front-loading its subject |
 | `TELL012` | raw colour: a literal (`#1d4ed8`, `rgb(…)`) or a hue-named token (`var(--blue-500)`) on a page that keeps colour tokens, instead of a semantic token named for its role (`--text`, `--surface`, `--accent`, `--danger`) |
+| `TELL013` | affordance: a link inside a sentence whose underline is removed with no bottom border in its place (underlined text that is no link stays with sprezzature-accessibility) |
+| `TELL014` | optical centre: content centred on the geometric middle of a full-height box (`min-h-screen`, `100vh`) with no upward offset, where the eye expects it a little higher |
 
 Zero findings means none of these shapes was found. Whether the page belongs to its subject stays a judgement made from the screenshot.

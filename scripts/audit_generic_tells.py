@@ -55,12 +55,15 @@ for the device alone.
   (``--accent``, ``--danger``, ``--surface``): the dark theme and a
   rebrand change the token once; a literal or a hue name keeps the old
   colour where it was typed. Near-black is left to ``TELL005``.
+- ``TELL013`` affordance and ``TELL014`` optical centre: how a reader
+  perceives a link and a centred block, in ``_perception.py``.
 
 Output is one line per finding (``path:line: RULE message. Fix: ...``) or a
 JSON array (``--json``), and an exit code: 0 clean, 1 on any finding, 2 on a
-usage error. ``--fix`` applies the two mechanical repairs (``TELL004``,
-``TELL005`` on text colour) to the HTML file itself, never to a linked
-stylesheet and never to layout, then audits again.
+usage error. ``--fix`` applies the mechanical repairs (``TELL004``,
+``TELL005`` on text colour, ``TELL013`` and ``TELL014`` on a class
+attribute) to the HTML file itself, never to a linked stylesheet, then
+audits again.
 
 Usage
 -----
@@ -89,6 +92,8 @@ if TYPE_CHECKING:
     import click
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import _perception as perception  # noqa: E402  (after the path it is found on)
 
 #: File extensions the audit reads.
 HTML_EXTS: tuple[str, ...] = (".html", ".htm")
@@ -145,6 +150,7 @@ RULES: dict[str, tuple[str, str]] = {
         "raw colour",
         "use the semantic token for the role (--text, --surface, --accent, --danger), or add one",
     ),
+    **perception.RULES,
 }
 
 #: Elements whose start tag has no end tag.
@@ -1131,6 +1137,8 @@ def audit_tells_html(
         *_rule_vague_label(root, path),
         *_rule_filler_first(root, path),
         *_rule_raw_colour(root, sheet, path),
+        *perception.rule_affordance(root, sheet, path, _style, _finding),
+        *perception.rule_optical_centre(root, sheet, path, _style, _finding),
     ]
     return sorted(findings, key=lambda f: (f["path"] != path, f["line"], f["rule"]))
 
@@ -1178,10 +1186,12 @@ def _strip_arrow(inner: str) -> str:
 def fix_tells(path: Path) -> tuple[int, list[str]]:
     """Apply the mechanical repairs to one HTML file, in place.
 
-    Two repairs, and only these: a trailing arrow leaves the text of a link
-    or a button (``TELL004``), and a near-black text colour written in the
+    Four repairs, and only these: a trailing arrow leaves the text of a link
+    or a button (``TELL004``); a near-black text colour written in the
     page becomes ``var(--token)`` when the page defines a text token
-    (``TELL005``). A background, a named Tailwind shade and anything in a
+    (``TELL005``); a link inside a sentence loses ``no-underline``
+    (``TELL013``); a full-height box that centres its content gains
+    ``pb-[10vh]`` (``TELL014``). A background, a named Tailwind shade and anything in a
     linked stylesheet stay as they are: replacing them needs a choice of
     colour, which is the designer's.
 
@@ -1229,6 +1239,9 @@ def fix_tells(path: Path) -> tuple[int, list[str]]:
             if repaired != inner:
                 edits.append((open_end, close_start, repaired))
                 notes.append(f"{path}:{node.line}: TELL004 arrow removed from {text!r}")
+    class_edits, class_notes = perception.fix_edits(source, root, sheet, str(path), _style)
+    edits.extend(class_edits)
+    notes.extend(class_notes)
     # Nested actions (an <a> inside a <button>) would edit one range twice.
     edits.sort()
     kept: list[tuple[int, int, str]] = []

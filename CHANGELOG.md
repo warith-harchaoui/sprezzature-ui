@@ -16,6 +16,15 @@ versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   instead of its subject. `TELL012` reports a literal colour or a hue token
   (`var(--blue-500)`) on a page that keeps colour tokens, where a semantic
   token names the role.
+- `scripts/_perception.py` holds the rules on how a reader perceives a page.
+  `TELL013` (affordance) reports a link inside a sentence stripped of its
+  underline, with neither a bottom border nor bold in its place: only its
+  colour marks it, a cue a colour-blind reader misses. Underlined text that
+  is no link stays with `text-underline-not-link` in
+  sprezzature-accessibility. `TELL014` (optical centre) reports content
+  centred on the geometric middle of a full-height box, where the eye
+  expects it a little higher. `--fix` drops `no-underline` from the link and
+  adds `pb-[10vh]` to the box.
 - The references name the vocabulary a prompt uses for these ideas:
   microcopy, front-loading, semantic tokens, affordance, optical centre,
   gaze cueing (`ux-psychology.md`), HiDPI and the blurred placeholder

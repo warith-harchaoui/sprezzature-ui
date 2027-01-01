@@ -1,9 +1,9 @@
 # Examples
 
-Two tools, because two is what can be run deterministically. Writing the
+Three tools, because three is what can be run deterministically. Writing the
 interface is the model's work, guided by `SKILL.md` and the files in
-`references/`, which ship inside the package under `sprezzature_ui/skill/`;
-nothing below pretends to do that part, and the last section shows how to
+`references/`, which ship inside the package under `sprezzature_ui/skill/`.
+The sections below leave that part to the model; the last one shows how to
 put that folder where an agent reads it.
 
 ## Find the strings that should be in a catalogue
@@ -38,6 +38,42 @@ strings remain in the code. That restraint is deliberate:
 replacing a string literal with a lookup changes what the surrounding code
 means, and a tool that guesses at it wrongly is harder to clean up than
 the original.
+
+## Find the tells of a generated page
+
+```bash
+sprezzature-ui-audit-tells web/index.html
+sprezzature-ui-audit-tells --json web/
+sprezzature-ui-audit-tells --fix web/pro.html
+```
+
+The audit reads the HTML and the local CSS it links, with no browser,
+model or network. It prints one `path:line: RULE message. Fix: ...` line
+per finding. Exit 1 on any finding, 2 on a usage error.
+
+Each line of this page trips a rule:
+
+```html
+<section class="min-h-screen flex items-center justify-center">
+  <h1>Welcome to our platform</h1>
+</section>
+<p>Read <a href="/report" class="no-underline text-sky-700">the annual report</a> before the call.</p>
+<button>Learn more</button>
+```
+
+`TELL014` (optical centre) reports the `section`, whose heading sits on
+the geometric middle of the screen, where the eye reads it as low. The
+heading also trips `TELL011`, since it opens on `Welcome to` instead of
+its subject. Under `TELL013` (affordance), the link is at fault: without
+its underline, only its colour marks it, a cue a colour-blind reader
+misses (WCAG 1.4.1, failure F73). Last, `TELL010` reports `Learn more`, a
+label that names no action.
+
+`--fix` writes the repairs that need no decision: it adds `pb-[10vh]` to
+the `section`, removes `no-underline` from the link, strips an arrow
+appended to a link and points a near-black text colour at the page's text
+token. A label and a heading stay as they are, because rewriting them
+takes knowing what the page is for.
 
 ## Scaffold the catalogue and the glue that reads it
 
@@ -75,7 +111,7 @@ sprezzature-ui i18n-audit src/
 
 `make-ui <tool>` and `sprezzature-ui <tool>` are one click command under
 two names, resolving against one table. A tool cannot appear in one and be
-missing from the other. `sprezzature-ui tools` lists both tools and says
+missing from the other. `sprezzature-ui tools` lists every tool and says
 whether each can run here.
 
 ## As a pre-commit hook
@@ -108,6 +144,17 @@ auditable, skipping `node_modules`, `dist`, `vendor` and the rest;
 separate because a caller with its own file list, a pre-commit hook for
 instance, already knows which files changed and should not pay for a walk.
 
+```python
+from pathlib import Path
+from sprezzature_ui import audit_tells, count_by_rule
+
+findings = audit_tells(Path("web/index.html"))
+print(count_by_rule(findings)["TELL013"])
+```
+
+`audit_tells_html(source, stylesheets=[css])` takes the page and its CSS
+as text, for a caller that holds them in memory.
+
 ## Over the network, by HTTP (HyperText Transfer Protocol, the language a browser speaks)
 
 ```bash
@@ -117,8 +164,16 @@ curl -s localhost:8000/v1/i18n-audit -H 'Content-Type: application/json' \
   -d '{"source": "SYSTEM_PROMPT = \"You are concise.\"\n", "filename": "engine.py"}'
 ```
 
-One working route, `POST /v1/i18n-audit`, beside `GET /health`: source in,
-findings out. The narrowness is the point. No HTTP route can carry "make this dashboard legible", and
+Beside `GET /health`, the HTTP app serves `POST /v1/i18n-audit` and
+`POST /v1/audit-tells`, the two routes that take source in and give
+findings out. The tells route takes the page in `source` and its CSS in
+`stylesheets`:
+
+```bash
+curl -s localhost:8000/v1/audit-tells -H 'Content-Type: application/json' \
+  -d '{"source": "<p>Read <a href=\"/r\" class=\"no-underline\">the report</a> now.</p>"}'
+```
+ The narrowness is the point. No HTTP route can carry "make this dashboard legible", and
 this package does not invent one that pretends to.
 
 ## Over MCP (Model Context Protocol, the protocol through which AI agents call tools in English)
@@ -129,7 +184,7 @@ sprezzature-ui-mcp --host 0.0.0.0 --port 9000
 ```
 
 The MCP endpoint is at `/mcp`, beside the HTTP routes. Two tools, named
-after the routes' `operation_id`: `health` and `audit_i18n`.
+after the routes' `operation_id`: `health`, `audit_i18n` and `audit_tells`.
 
 ## In containers
 

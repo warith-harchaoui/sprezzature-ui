@@ -172,8 +172,10 @@ class TellsRequest(BaseModel):
         "shadowed cards (TELL008), one entrance animation on three or more "
         "sections (TELL009), vague microcopy such as 'Learn more' (TELL010), "
         "a heading or label opening on filler instead of its subject "
-        "(TELL011) and a raw colour beside the page's semantic tokens "
-        "(TELL012). Each finding carries its rule, line and a "
+        "(TELL011), a raw colour beside the page's semantic tokens "
+        "(TELL012), a link inside a sentence stripped of its underline "
+        "(TELL013) and content centred on the geometric middle of a "
+        "full-height box (TELL014). Each finding carries its rule, line and a "
         "one-line fix. Post the linked CSS in `stylesheets` for the rules "
         "that read styles."
     ),
