@@ -77,7 +77,7 @@ Roboto Serif and Roboto Mono, self-hosted.
 | `sprezzature-ui-audit-tells` | "Does this page look generated, or hide how to use it?" Reports `TELL001` to `TELL014`: spaced-capital eyebrows, `A · B · C` meta strings, arrows appended to links, tinted near-black, card kits, a vague label (`Learn more`, `Send`), a line that opens on filler instead of its subject, a raw colour beside the page's semantic tokens, a link inside a sentence stripped of its underline (`TELL013`), content centred on the geometric middle of a full-height box (`TELL014`). Exit 1 on any finding. |
 | `sprezzature-ui-audit-tells --fix` | "Repair what needs no decision." Strips the trailing arrow, points a near-black text colour at the page's text token, gives a link in a sentence its underline back and adds `pb-[10vh]` to a centred full-height box. |
 | `sprezzature-ui-i18n-make` | "Set up the catalogue and the code that reads it." Scaffolds `locales/i18n.yaml`, compiles `locales/i18n.json`, emits `locales/i18n.js` and `locales/i18n_prompts.py`. One step alone with `--init`, `--compile`, `--emit-loader` or `--emit-python`. |
-| `sprezzature-ui tools` | "What does this package offer, and can it run here?" Lists both tools with their status. |
+| `sprezzature-ui tools` | "What does this package offer, and can it run here?" Lists the three tools with their status. |
 | `sprezzature-ui-mcp` | "Expose the audit to an MCP host." Serves the HTTP app with the MCP endpoint at `/mcp`. |
 | `sprezzature-ui-skill` (or `sprezzature-ui skill`) | "Is the skill my agent reads the one this package ships?" Reports in step or which files differ; `--install` copies it into `~/.claude/skills/sprezzature-ui` (`--agent opencode` for `~/.opencode/skills`), `--path` prints where `pip` put it. |
 | `health` (MCP tool, `GET /health`) | "Is this server up, and which version?" |
@@ -110,8 +110,8 @@ cleanly: source in, findings out. The make tool writes files into a
 project, so it stays a command. Call it with Bash.
 
 Either front door works: `make-ui <tool>` and `sprezzature-ui <tool>` are
-one click command under two names, with `i18n-audit` and `i18n-make` as
-sub-commands. The argparse front door was removed on 2026-10-25, and since
+one click command under two names, with `i18n-audit`, `i18n-make` and
+`audit-tells` as sub-commands. The argparse front door was removed on 2026-10-25, and since
 2026-11-04 every command, `sprezzature-ui-mcp` included, parses with click.
 
 Install is one line, `pip install sprezzature-ui`, which brings every
@@ -156,7 +156,8 @@ the translations are any good, whether a string is user-facing at all, or
 whether the interface around them works.
 
 Two findings exist, `I18N001` and `I18N002`, out of a field that is mostly
-judgement. `I18N002` fires only on names containing `PROMPT` or
+judgement; `I18N000` says that a Python file did not parse, so nothing in it was
+checked. `I18N002` fires only on names containing `PROMPT` or
 `INSTRUCTION`; a prompt stored under another name is not seen. Report the
 findings as evidence, never as a verdict. "Nothing fired" means exactly
 that, not "this interface is ready to ship".

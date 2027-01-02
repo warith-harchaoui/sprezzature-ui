@@ -62,3 +62,11 @@ def test_an_oversized_source_is_refused_with_413() -> None:
     )
     assert response.status_code == 413
     assert "sprezzature-ui-i18n-audit" in response.json()["detail"]
+
+
+def test_a_page_of_opened_tags_is_answered() -> None:
+    """Each ``<div>`` nests in the last, and the tree is read by recursion."""
+    client = TestClient(app, raise_server_exceptions=False)
+    response = client.post("/v1/audit-tells", json={"source": "<div>" * 3000 + "<a>Go →</a>"})
+    assert response.status_code == 200
+    assert response.json()["counts"]["TELL004"] == 1

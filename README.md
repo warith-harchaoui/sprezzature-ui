@@ -30,16 +30,16 @@ otherwise.
 | `sprezzature-ui-audit-tells` | **audit.** Finds the tells of a generated page: spaced-capital eyebrows above most headings, `A · B · C` meta strings, `WORD — fragment` labels, an arrow appended to link text, tinted near-black, one accented word in a headline, 01/02/03 markers outside an `<ol>`, identical rounded shadowed cards, the same entrance animation on every section, a vague label such as `Learn more`, a heading that opens on filler instead of its subject, a raw colour beside the page's semantic tokens, a link inside a sentence stripped of its underline, content centred on the geometric middle of a full-height box (rules `TELL001` to `TELL014`). Each finding gives its line with a one-line fix. `--fix` strips the trailing arrow from a link, points a near-black text colour at the page's text token, gives a link in a sentence its underline back and lifts a centred block by `pb-[10vh]`. |
 | `sprezzature-ui-skill` | **skill.** Says whether the copy of this package's skill that an agent reads is in step with the one `pip` installed; `--install` copies it into `~/.claude/skills/sprezzature-ui` (`--agent opencode` for `~/.opencode/skills`), `--path` prints where it sits. |
 
-One front door over both, written in click, under two names:
+One front door over the three tools, written in click, under two names:
 `make-ui <tool>` and `sprezzature-ui <tool>` are the same callable, so they
 cannot drift. `sprezzature-ui tools` lists the tools and says whether each
 can run on this machine. The argparse front door was removed on 2026-10-25,
 and since 2026-11-04 no command parses with argparse: the per-tool commands
 and `sprezzature-ui-mcp` are click too, and `-V` (or `--version`) prints the
-package version, on the front door as on both tools and on
+package version, on the front door as on each tool and on
 `sprezzature-ui-mcp`. `sprezzature-ui skill` is the same command as
 `sprezzature-ui-skill`, one sub-command away; `sprezzature-ui tools` does not
-list it, because it is not one of the two i18n tools.
+list it, because it installs a folder and reads none of your files.
 Each tool keeps its own command, which is what a script or a pre-commit hook
 should call.
 
@@ -90,14 +90,18 @@ walked recursively, skipping `node_modules`, `.git`, `__pycache__`, `dist`,
 `build`, `vendor` and `.venv`, below the directory you name: a project that
 itself lives under a `build/` folder is still read. A path that does not exist
 is a usage error (exit 2), not a clean result. `--catalog PATH` changes the
-catalogue `--fix` writes to.
+catalogue `--fix` writes to, for a project with its own reader. The make tool
+compiles `locales/i18n.yaml` only.
 
 `--fix` writes the catalogue and prints, for each string it moved, the call
 to paste in its place. It does not rewrite the call site, and it still exits
 1, because the strings are still in the code until the author replaces them.
-A string with no message id of its own is filed under `<file>.line<N>`. A
-locale whose value it cannot read (a plural object, a value built by code) is
-named in the output, for a hand to move. `--json` prints one envelope,
+A string with no message id of its own is filed under `<file>.line<N>`. What
+it cannot read stays in the code, named in the output for a hand to move: a table
+of messages, a plural object, a value built by code, an f-string prompt, a text
+whose file is not UTF-8. When `--fix` creates the catalogue, `locales:` lists the
+languages found. An existing list stays as it is, while the output names the
+languages missing from it. `--json` prints one envelope,
 `{"ok": true, "data": ..., "error": null}`. Its `data` holds `written`,
 `catalog`, `notes` and `findings` under `--fix`, the list of findings
 otherwise. `ok` says the audit ran, findings or not.
@@ -161,7 +165,8 @@ sprezzature-ui-mcp --host 0.0.0.0 --port 9000
 ```
 
 It serves the same FastAPI app with the MCP endpoint mounted at `/mcp`. The
-tool names are the routes' `operation_id`: `health` and `audit_i18n`.
+tool names are the routes' `operation_id`: `health`, `audit_i18n` and
+`audit_tells`.
 `SPREZZATURE_UI_HOST` and `SPREZZATURE_UI_PORT` set the defaults.
 
 ### As a skill
@@ -200,8 +205,10 @@ source to audit and the catalogue written beside it stay on the host.
 |---|---|---|
 | `I18N001` | `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.tsx`, `.html`, `.htm` | a line declaring a table under a telltale name (`const i18n = {`, `translations`, `messages`, `locales`, `strings`, `dictionary`, `lang`, …), or an object literal with two or more locale keys (`{ en: …, fr: … }`) |
 | `I18N002` | `.py` | a module-level or class-level constant whose name contains `PROMPT` or `INSTRUCTION`, assigned a string literal or an f-string |
+| `I18N000` | `.py` | a file that does not parse as Python: none of its prompts was checked, so the run does not pass for clean |
 
-It reads JavaScript and HTML line by line, and Python through its AST
+The audit reads JavaScript and HTML line by line. When a literal holds one locale
+per line, only a telltale name gives it away. Python is read through its AST
 (abstract syntax tree, the code split into its parts: this is a function, this is a string). It cannot tell whether a translation is good, or
 whether a string is user-facing at all. "0 findings" means that neither
 shape was found, not that the interface is ready to ship.
@@ -216,9 +223,9 @@ sprezzature-ui-audit-tells web/ --fix      # arrows stripped, text tokens used
 
 The tells audit reads the HTML with the standard library's parser, then the local CSS files the page links. Each rule
 looks for repetition or for the exact template shape, not for the device alone. One eyebrow passes, as does an `<ol>`
-timeline numbered 01/02/03. The table of the nine rules is in
+timeline numbered 01/02/03. The table of the fourteen rules is in
 [`references/design-method.md`](https://github.com/warith-harchaoui/sprezzature-ui/blob/main/references/design-method.md).
-`--fix` leaves layout and linked stylesheets as they are.
+`--fix` edits the page alone and leaves linked stylesheets as they are.
 
 ## The design half
 

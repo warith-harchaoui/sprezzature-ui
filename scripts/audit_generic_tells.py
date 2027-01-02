@@ -94,6 +94,7 @@ if TYPE_CHECKING:
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import _perception as perception  # noqa: E402  (after the path it is found on)
+from _readable import refuse_binary  # noqa: E402
 
 #: File extensions the audit reads.
 HTML_EXTS: tuple[str, ...] = (".html", ".htm")
@@ -318,6 +319,13 @@ class Node:
         return out
 
 
+#: How deep the tree goes; what is nested below becomes a sibling, as Chrome does
+#: from 512. Real pages stay under fifty levels. Without a ceiling, a page of
+#: opened ``<div>`` ended the recursive readers in RecursionError, a 500 on the
+#: HTTP route; the rules cost one step per element and per level above it.
+MAX_DEPTH = 128
+
+
 class _TreeBuilder(HTMLParser):
     """A tolerant tree builder over the standard library's HTML tokeniser.
 
@@ -359,7 +367,7 @@ class _TreeBuilder(HTMLParser):
             self._close_until(frozenset({"p"}), frozenset({"div", "section", "article", "li"}))
         if tag in _SELF_CLOSING_SIBLINGS:
             self._close_until(_SELF_CLOSING_SIBLINGS[tag], frozenset({"ul", "ol", "dl", "table"}))
-        parent = self.stack[-1]
+        parent = self.stack[min(len(self.stack), MAX_DEPTH) - 1]
         node = Node(
             tag,
             {k: (v or "") for k, v in attrs},
@@ -1155,7 +1163,13 @@ def audit_tells(path: Path) -> list[dict[str, Any]]:
     -------
     list of dict
         Findings, as :func:`audit_tells_html` returns them.
+
+    Raises
+    ------
+    ValueError
+        When the file is not UTF-8 text (a binary file, a UTF-16 page).
     """
+    refuse_binary(Path(path))
     source = Path(path).read_text(encoding="utf-8", errors="replace")
     return audit_tells_html(source, str(path), Path(path).resolve().parent)
 
@@ -1331,8 +1345,8 @@ def _build() -> click.Command:
         "sprezzature-ui-audit-tells",
         help="Find the template chrome that marks a page as generated: spaced-capital "
         "eyebrows, A · B · C meta, WORD — fragment labels, arrows on links, tinted "
-        "near-black, one-word headline accents, 01/02/03 markers, card kits and "
-        "section entrances.\n\nPATHS: HTML files and/or folders to audit.",
+        "near-black, one-word headline accents, 01/02/03 markers, card kits, "
+        "section entrances, vague labels, raw colours and bare links.\n\nPATHS: HTML files and/or folders to audit.",
         epilog="\b\nRules: " + ", ".join(f"{r} {n}" for r, (n, _) in RULES.items()) + ".\n"
         "Exit 0 clean, 1 on any finding, 2 on a usage error or a failure.",
     )
@@ -1342,8 +1356,9 @@ def _build() -> click.Command:
         "--fix",
         "do_fix",
         is_flag=True,
-        help="Strip trailing arrows from links and point near-black text colours at the "
-        "page's text token, then audit again. Never touches layout.",
+        help="Strip trailing arrows from links, point near-black text colours at the "
+        "page's text token, underline links in a sentence and add pb-[10vh] to a centred "
+        "full-height box, then audit again.",
     )
     def _command(paths: tuple[str, ...], as_json: bool, do_fix: bool) -> int:
         """Audit `paths`; with ``--fix`` repair what is mechanical first."""

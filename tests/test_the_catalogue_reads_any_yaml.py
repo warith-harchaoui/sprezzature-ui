@@ -143,3 +143,12 @@ def test_the_reader_is_part_of_the_library() -> None:
     import sprezzature_ui
 
     assert callable(sprezzature_ui.load_catalog)
+
+
+def test_a_catalogue_that_is_not_utf_8_is_named(tmp_path: Path) -> None:
+    """The codec's own message gives a byte offset and no file."""
+    catalog = tmp_path / "locales" / "i18n.yaml"
+    catalog.parent.mkdir()
+    catalog.write_bytes(b"locales: [en]\ngui: {a: {en: caf\xe9}}\n")
+    with pytest.raises(ValueError, match="i18n.yaml: not UTF-8"):
+        i18n_make.load_catalog(catalog)

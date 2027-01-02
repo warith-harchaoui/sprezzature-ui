@@ -169,7 +169,9 @@ else:
         @click.option(
             "--port",
             type=int,
-            default=int(os.environ.get("SPREZZATURE_UI_PORT", "8000")),
+            # Left as text: click converts it with the option's type. Converted
+            # here, SPREZZATURE_UI_PORT=abc ended even --help in a traceback.
+            default=os.environ.get("SPREZZATURE_UI_PORT", "8000"),
             show_default=True,
             help="Port to bind.",
         )

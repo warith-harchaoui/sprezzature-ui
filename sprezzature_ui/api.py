@@ -128,7 +128,15 @@ def audit(request: AuditRequest) -> dict:
         path = Path(scratch) / f"source{suffix}"
         # A lone surrogate is valid JSON and cannot be encoded as UTF-8.
         path.write_text(request.source, encoding="utf-8", errors="replace")
-        findings = audit_path(path)
+        try:
+            findings = audit_path(path)
+        except ValueError as exc:
+            # NUL characters: a binary file, or UTF-16 posted undecoded.
+            raise HTTPException(
+                status_code=422,
+                detail="source is not text: it holds NUL characters, as a binary file or an "
+                "undecoded UTF-16 page does.",
+            ) from exc
 
     # The scratch path is an implementation detail of serving text over HTTP.
     # A caller who posted a string should get their own filename back, not

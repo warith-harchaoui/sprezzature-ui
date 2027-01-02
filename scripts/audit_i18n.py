@@ -21,9 +21,9 @@ without a browser, a model, or the network:
   assigned a string literal or an f-string, instead of being loaded from
   ``locales/i18n.yaml`` (or a ``prompts/*.yaml`` catalog).
 
-It is the counterpart to :mod:`i18n_make` (the make half). Output is a JSON
-array of findings (``--json``) or human-readable lines, plus an exit code
-(0 clean, 1 on any finding, 2 on a path that does not exist) — suitable for ``pre-commit`` and CI.
+It is the counterpart to :mod:`i18n_make` (the make half). Output is one JSON
+envelope (``--json``) or human-readable lines, plus an exit code (0 clean, 1 on
+any finding, 2 on a path that does not exist), for ``pre-commit`` and CI.
 
 Extraction (``--fix``)
 ----------------------
@@ -66,8 +66,11 @@ Author
 from __future__ import annotations
 
 import ast
+import io
 import re
+import shlex
 import sys
+import tokenize
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -75,6 +78,7 @@ if TYPE_CHECKING:
     import click
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _readable import refuse_binary  # noqa: E402
 
 #: File extensions treated as GUI code (checked for I18N001).
 JS_EXTS: tuple[str, ...] = (".js", ".mjs", ".cjs", ".jsx", ".ts", ".tsx", ".html", ".htm")
@@ -137,6 +141,24 @@ _UNPARSEABLE: tuple[type[BaseException], ...] = (
 #: resolvable by the runtime that module emits.
 VALIDATED_KEY: str = "validated"
 
+#: What a byte that is not text becomes when a file is read leniently.
+_NOT_TEXT = "\ufffd"
+
+
+def _python_source(path: Path) -> str:
+    """The text of a Python file, decoded the way Python decodes it.
+
+    A byte-order mark and a ``# -*- coding: … -*-`` line are both valid
+    Python. Read as plain UTF-8, the first made the file "could not parse" and
+    the second turned its accents into U+FFFD on the way to the catalogue.
+    """
+    raw = path.read_bytes()
+    try:
+        encoding, _ = tokenize.detect_encoding(io.BytesIO(raw).readline)
+    except SyntaxError:  # no declaration and not UTF-8, or an unknown codec
+        encoding = "utf-8"
+    return raw.decode(encoding, errors="replace")
+
 
 def _finding(
     rule: str, severity: str, path: str, line: int, message: str, snippet: str
@@ -191,6 +213,11 @@ def audit_js(path: Path) -> list[dict[str, Any]]:
     list of dict
         Findings; empty when the file keeps its strings out of code.
 
+    Raises
+    ------
+    ValueError
+        When the file is not UTF-8 text (a binary file, a UTF-16 page).
+
     Examples
     --------
     >>> import tempfile, pathlib
@@ -200,6 +227,7 @@ def audit_js(path: Path) -> list[dict[str, Any]]:
     ['I18N001']
     """
     findings: list[dict[str, Any]] = []
+    refuse_binary(path)
     text = path.read_text(encoding="utf-8", errors="replace")
     flagged_lines: set[int] = set()
     for i, line in enumerate(text.splitlines(), start=1):
@@ -251,7 +279,7 @@ def audit_py(path: Path) -> list[dict[str, Any]]:
     """
     findings: list[dict[str, Any]] = []
     try:
-        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+        tree = ast.parse(_python_source(path))
     except _UNPARSEABLE as exc:
         # Not valid Python (a template, a fragment): nothing could be read, and
         # an empty list would report a file the audit never saw as clean.
@@ -405,7 +433,7 @@ def extract_py(path: Path) -> list[tuple[str, str, int]]:
         literal ``{...}`` in a model's input.
     """
     try:
-        tree = ast.parse(path.read_text(encoding="utf-8", errors="replace"))
+        tree = ast.parse(_python_source(path))
     except _UNPARSEABLE:
         return []
 
@@ -447,6 +475,8 @@ def extract_js(path: Path) -> tuple[dict[str, dict[str, str]], list[int]]:
     entries: dict[str, dict[str, str]] = {}
     unparsed: list[int] = []
     current_id: str | None = None
+    # The id of a table that names no message of its own, while it is open.
+    loose_id: str | None = None
     for number, line in enumerate(lines, 1):
         body = line
         header = _JS_ENTRY_ID.match(line)
@@ -458,7 +488,7 @@ def extract_js(path: Path) -> tuple[dict[str, dict[str, str]], list[int]]:
             # and left its id current for whatever object came next.
             body = line[header.end() :]
         elif _JS_ENTRY_CLOSE.match(line):
-            current_id = None
+            current_id = loose_id = None
             continue
 
         pairs = list(_JS_PAIR.finditer(body))
@@ -483,11 +513,23 @@ def extract_js(path: Path) -> tuple[dict[str, dict[str, str]], list[int]]:
             # `en: "Save", fr: "Enregistrer"` on one line, under an id or not.
             # The file name is in the fallback id because two files with a
             # table on the same line would otherwise claim the same message.
-            bucket = current_id or f"{path.stem}.line{number}"
+            # One locale per line is one message too: a line that opens on a
+            # locale the open table lacks belongs to that table. Each line had
+            # its own id, so the English and the French were two messages.
+            continues = (
+                loose_id is not None
+                and _JS_PAIR.match(body.lstrip())
+                and not {match.group("locale").lower() for match in pairs} & set(entries[loose_id])
+            )
+            if current_id is None and not continues:
+                loose_id = f"{path.stem}.line{number}"
+            bucket = current_id or loose_id or ""
             for match in pairs:
                 entries.setdefault(bucket, {})[match.group("locale").lower()] = _js_unescape(
                     match.group("text")
                 )
+        elif "{" in body and not _LOCALE_KEY.search(body):
+            loose_id = None  # another object opens here
 
         # `{count}` inside a string must not read as the end of the entry, so
         # only the last character of the line counts.
@@ -501,6 +543,27 @@ def extract_js(path: Path) -> tuple[dict[str, dict[str, str]], list[int]]:
         if {_primary(locale) for locale in by_locale} & _LOCALE_CODES
     }
     return entries, unparsed
+
+
+#: Why a string stays where it is when its file holds bytes that are not text.
+_UNREADABLE_TEXT = (
+    "holds bytes that are not UTF-8 — not moved, save the file as UTF-8 and run --fix again"
+)
+
+
+def _next_step(catalog: Path) -> str:
+    """The command that compiles ``catalog``, or why none does.
+
+    ``sprezzature-ui-i18n-make`` reads ``<dir>/locales/i18n.yaml`` and nothing
+    else, so the bare command is the right one only for the default catalogue.
+    """
+    if catalog.parts[-2:] != ("locales", "i18n.yaml"):
+        return (
+            f"sprezzature-ui-i18n-make compiles <dir>/locales/i18n.yaml: it does not read {catalog}."
+        )
+    root = str(catalog.parent.parent)
+    where = "" if root == "." else f" --dir {shlex.quote(root)}"
+    return f"Re-run `sprezzature-ui-i18n-make --compile{where}` to rebuild the JSON."
 
 
 def fix(paths: list[Path], catalog: Path) -> tuple[int, list[str]]:
@@ -538,11 +601,12 @@ def fix(paths: list[Path], catalog: Path) -> tuple[int, list[str]]:
         # `gui:` with nothing under it loaded as None here, and the first
         # `id in gui` raised TypeError.
         data = load_catalog(catalog)
+    declared = bool(data.get("locales"))
     locales: list[str] = list(data.get("locales") or ["en"])
     source = locales[0]
     gui: dict[str, Any] = data.setdefault("gui", {})
     prompts: dict[str, Any] = data.setdefault("prompts", {})
-    data.setdefault("locales", locales)
+    data["locales"] = locales
 
     written = 0
     notes: list[str] = []
@@ -550,7 +614,11 @@ def fix(paths: list[Path], catalog: Path) -> tuple[int, list[str]]:
     for path in paths:
         suffix = path.suffix.lower()
         if suffix in PY_EXTS:
-            for id_, text, lineno in extract_py(path):
+            extracted = extract_py(path)
+            for id_, text, lineno in extracted:
+                if _NOT_TEXT in text:
+                    notes.append(f"{path}:{lineno}: {id_} {_UNREADABLE_TEXT}")
+                    continue
                 if id_ in prompts:
                     notes.append(f"{path}:{lineno}: {id_} already in the catalogue — left alone")
                     continue
@@ -562,9 +630,21 @@ def fix(paths: list[Path], catalog: Path) -> tuple[int, list[str]]:
                     f"{path}:{lineno}: moved to prompts.{id_} (validated: {source}) — "
                     f'replace the constant with prompt("{id_}", locale).text'
                 )
+            # Flagged and not extracted is an f-string: name it, or a reader
+            # takes "N string(s) moved" for all of them.
+            moved_lines = {lineno for _, _, lineno in extracted}
+            notes.extend(
+                f"{path}:{found['line']}: {found['snippet']} is an f-string, whose "
+                "placeholders are code — not moved, rewrite it by hand"
+                for found in audit_py(path)
+                if found["rule"] == "I18N002" and found["line"] not in moved_lines
+            )
         elif suffix in JS_EXTS:
             entries, unparsed = extract_js(path)
             for id_, by_locale in entries.items():
+                if any(_NOT_TEXT in text for text in by_locale.values()):
+                    notes.append(f"{path}: {id_} {_UNREADABLE_TEXT}")
+                    continue
                 if id_ in gui and gui[id_] != by_locale:
                     # "Already in the catalogue" would be false here: the text
                     # that is in the catalogue is another one.
@@ -578,6 +658,17 @@ def fix(paths: list[Path], catalog: Path) -> tuple[int, list[str]]:
                     continue
                 gui[id_] = by_locale
                 written += 1
+                # A language menu is built from `locales:`, so French moved in
+                # has to be declared. A list the author wrote is theirs: it
+                # stays, and the note below says what it lacks.
+                undeclared = [code for code in by_locale if code not in locales]
+                if undeclared and not declared:
+                    locales.extend(undeclared)
+                elif undeclared:
+                    notes.append(
+                        f"{catalog}: gui.{id_} holds {', '.join(sorted(undeclared))}, "
+                        "which `locales:` does not declare — add it there"
+                    )
                 notes.append(
                     f"{path}: moved to gui.{id_} ({', '.join(sorted(by_locale))}) — "
                     f'replace the literal with t("{id_}")'
@@ -585,8 +676,8 @@ def fix(paths: list[Path], catalog: Path) -> tuple[int, list[str]]:
             for number in unparsed:
                 notes.append(
                     f"{path}:{number}: a locale here maps to something this cannot "
-                    f"read — a plural object, a template literal, or a value built "
-                    f"by code. Move it by hand: a locale mapping to "
+                    f"read — a table of messages, a plural object, a template "
+                    f"literal, or a value built by code. Move it by hand: a locale mapping to "
                     f"{{one: …, other: …}} is a plural entry, which the catalogue "
                     f"takes as-is under its message id."
                 )
@@ -719,10 +810,7 @@ def _build() -> click.Command:
                 print(note)
             print(f"{written} string(s) moved into {catalog}.", file=sys.stderr)
             if written:
-                print(
-                    "Re-run `sprezzature-ui-i18n-make --compile` to rebuild the JSON.",
-                    file=sys.stderr,
-                )
+                print(_next_step(Path(catalog)), file=sys.stderr)
             # Still non-zero: the strings are in the catalogue and still in the
             # code. The fix is complete when the call sites read from the
             # catalogue, and this tool deliberately does not do that for you.

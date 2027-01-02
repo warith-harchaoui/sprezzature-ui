@@ -286,7 +286,109 @@ def test_nothing_is_written_when_there_is_nothing_to_move(tmp_path: Path) -> Non
     assert not (tmp_path / "locales" / "i18n.yaml").exists()
 
 
+def test_one_locale_per_line_is_one_message(tmp_path: Path) -> None:
+    """The layout a formatter gives a table: each line had an id of its own.
+
+    The English sat under ``app.line2`` and the French under ``app.line3``, so
+    the call to paste answered in English to a French reader.
+    """
+    (tmp_path / "app.js").write_text(
+        "const i18n = {\n"
+        '  en: "Good morning",\n'
+        "  // kept short on purpose\n"
+        '  fr: "Bonjour",\n'
+        "};\n"
+        "const strings = {\n"
+        '  en: "Good night",\n'
+        '  fr: "Bonne nuit",\n'
+        "};\n"
+        'show({ en: "One", fr: "Un" });\n'
+        'show({ de: "Zwei", es: "Dos" });\n',
+        encoding="utf-8",
+    )
+    entries, unparsed = audit_i18n.extract_js(tmp_path / "app.js")
+    assert unparsed == []
+    assert entries == {
+        "app.line2": {"en": "Good morning", "fr": "Bonjour"},
+        "app.line7": {"en": "Good night", "fr": "Bonne nuit"},
+        "app.line10": {"en": "One", "fr": "Un"},
+        "app.line11": {"de": "Zwei", "es": "Dos"},
+    }
+
+
+def test_a_locale_moved_in_is_declared(tmp_path: Path) -> None:
+    """``locales:`` said ``[en]`` over a catalogue that held French.
+
+    A language menu is built from that list, in the browser as in Python, so
+    the French existed and could not be chosen.
+    """
+    (tmp_path / "app.js").write_text('const i18n = { en: "Save", fr: "Enregistrer" };\n')
+    audit_i18n.fix([tmp_path / "app.js"], tmp_path / "locales" / "i18n.yaml")
+    assert _catalog(tmp_path)["locales"] == ["en", "fr"]
+
+
+def test_a_list_of_locales_the_author_wrote_is_kept_and_its_gap_named(tmp_path: Path) -> None:
+    """The list is a decision; the note says the catalogue now holds more than it declares."""
+    catalog = tmp_path / "locales" / "i18n.yaml"
+    catalog.parent.mkdir()
+    catalog.write_text("locales: [en]\n", encoding="utf-8")
+    (tmp_path / "app.js").write_text('const i18n = { en: "Save", fr: "Enregistrer" };\n')
+    _, notes = audit_i18n.fix([tmp_path / "app.js"], catalog)
+    assert _catalog(tmp_path)["locales"] == ["en"]
+    assert any("holds fr, which `locales:` does not declare" in note for note in notes)
+
+
 # ── What --fix is honest about ─────────────────────────────────────────────
+
+
+def test_an_f_string_left_in_the_code_is_named(tmp_path: Path) -> None:
+    """Flagged, not moved and not mentioned: "1 string(s) moved" read as all of them."""
+    (tmp_path / "e.py").write_text(
+        'SYSTEM_PROMPT = "Be terse."\nUSER_PROMPT = f"Summarise {1 + 1} things"\n',
+        encoding="utf-8",
+    )
+    written, notes = audit_i18n.fix([tmp_path / "e.py"], tmp_path / "locales" / "i18n.yaml")
+    assert written == 1
+    assert any("USER_PROMPT" in note and "by hand" in note for note in notes)
+
+
+@pytest.mark.parametrize(
+    ("raw", "text"),
+    [
+        (b'\xef\xbb\xbfSYSTEM_PROMPT = "R\xc3\xa9sume"\n', "Résume"),
+        (b'# -*- coding: latin-1 -*-\nSYSTEM_PROMPT = "R\xe9sume"\n', "Résume"),
+    ],
+    ids=["byte-order mark", "coding line"],
+)
+def test_python_is_decoded_the_way_python_decodes_it(
+    tmp_path: Path, raw: bytes, text: str
+) -> None:
+    """Both files run. One "could not parse", the other moved ``R\ufffdsume``."""
+    (tmp_path / "e.py").write_bytes(raw)
+    assert [f["rule"] for f in audit_i18n.audit_py(tmp_path / "e.py")] == ["I18N002"]
+    audit_i18n.fix([tmp_path / "e.py"], tmp_path / "locales" / "i18n.yaml")
+    assert _catalog(tmp_path)["prompts"]["system.prompt"]["en"] == text
+
+
+def test_a_text_that_cannot_be_read_is_not_moved(tmp_path: Path) -> None:
+    """Latin-1 JavaScript: ``Enregistr\ufffd`` in the catalogue is a lost accent."""
+    (tmp_path / "app.js").write_bytes(b'const i18n = { en: "Saved", fr: "Enregistr\xe9" };\n')
+    written, notes = audit_i18n.fix([tmp_path / "app.js"], tmp_path / "locales" / "i18n.yaml")
+    assert written == 0
+    assert any("UTF-8" in note for note in notes)
+
+
+@pytest.mark.parametrize(
+    ("catalog", "said"),
+    [
+        ("locales/i18n.yaml", "--compile`"),
+        ("../my site/locales/i18n.yaml", "--compile --dir '../my site'`"),
+        ("locales/strings.yaml", "does not read locales/strings.yaml"),
+    ],
+)
+def test_the_next_step_is_a_command_that_works(catalog: str, said: str) -> None:
+    """``i18n-make --compile`` reads ``<dir>/locales/i18n.yaml`` and no other file."""
+    assert said in audit_i18n._next_step(Path(catalog))
 
 
 def test_fix_leaves_the_audit_failing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

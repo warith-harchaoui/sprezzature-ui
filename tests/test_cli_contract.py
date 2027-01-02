@@ -48,6 +48,16 @@ def test_a_json_command_prints_one_successful_envelope(tmp_path: Path, capsys) -
     assert [f["rule"] for f in envelope["data"]] == ["TELL002"]
 
 
+@pytest.mark.parametrize("tool", [audit_generic_tells, audit_i18n])
+def test_a_usage_error_under_json_prints_the_failed_envelope(tool, capsys) -> None:
+    """A mistyped option left stdout empty: the caller parsed nothing."""
+    with pytest.raises(SystemExit) as stop:
+        tool.main(["--nope", "--json"])
+    captured = capsys.readouterr()
+    assert stop.value.code == 2 and "--nope" in captured.err
+    assert json.loads(captured.out)["error"]["type"] == "NoSuchOption"
+
+
 def test_an_audit_that_cannot_run_fails_with_an_envelope_and_exit_2(
     tmp_path: Path, capsys, monkeypatch: pytest.MonkeyPatch
 ) -> None:

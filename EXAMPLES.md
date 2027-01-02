@@ -39,6 +39,10 @@ replacing a string literal with a lookup changes what the surrounding code
 means, and a tool that guesses at it wrongly is harder to clean up than
 the original.
 
+An f-string prompt or a table of messages stays in the code, named in the
+output. The catalogue that `--catalog` names is for a project with its own
+reader: `sprezzature-ui-i18n-make` compiles `locales/i18n.yaml` only.
+
 ## Find the tells of a generated page
 
 ```bash
@@ -171,9 +175,10 @@ findings out. The tells route takes the page in `source` and its CSS in
 
 ```bash
 curl -s localhost:8000/v1/audit-tells -H 'Content-Type: application/json' \
-  -d '{"source": "<p>Read <a href=\"/r\" class=\"no-underline\">the report</a> now.</p>"}'
+  -d '{"source": "<p>Read <a href=\"/r\" class=\"no-underline\">the report</a> before the call.</p>"}'
 ```
- The narrowness is the point. No HTTP route can carry "make this dashboard legible", and
+
+The narrowness is the point. No HTTP route can carry "make this dashboard legible", and
 this package does not invent one that pretends to.
 
 ## Over MCP (Model Context Protocol, the protocol through which AI agents call tools in English)
@@ -183,7 +188,7 @@ sprezzature-ui-mcp
 sprezzature-ui-mcp --host 0.0.0.0 --port 9000
 ```
 
-The MCP endpoint is at `/mcp`, beside the HTTP routes. Two tools, named
+The MCP endpoint is at `/mcp`, beside the HTTP routes. Three tools, named
 after the routes' `operation_id`: `health`, `audit_i18n` and `audit_tells`.
 
 ## In containers

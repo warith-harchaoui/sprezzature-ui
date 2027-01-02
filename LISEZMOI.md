@@ -32,17 +32,17 @@ le contraire.
 | `sprezzature-ui-audit-tells` | **audit.** Trouve les tics des pages générées : surtitres en capitales espacées au-dessus de la plupart des titres, métadonnées « A · B · C », libellés « MOT — fragment », flèche ajoutée au texte d'un lien, quasi-noir teinté, mot unique mis en valeur dans un titre, marqueurs 01/02/03 hors d'une `<ol>`, cartes identiques arrondies et ombrées, même animation d'entrée sur chaque section, libellé vague comme « En savoir plus », titre qui s'ouvre sur du remplissage au lieu de son sujet, couleur en dur à côté des jetons sémantiques de la page, lien pris dans une phrase privé de son soulignement, contenu centré au milieu géométrique d'un bloc pleine hauteur (règles `TELL001` à `TELL014`). Chaque constat donne sa ligne et sa correction en une ligne. `--fix` retire la flèche finale d'un lien, remplace un quasi-noir de texte par le jeton de texte de la page, rend son soulignement au lien pris dans une phrase et remonte un bloc centré par `pb-[10vh]`. |
 | `sprezzature-ui-skill` | **skill.** Dit si la copie du skill de ce paquet que lit un agent est à jour avec celle que `pip` a installée ; `--install` la copie dans `~/.claude/skills/sprezzature-ui` (`--agent opencode` pour `~/.opencode/skills`), `--path` affiche où elle se trouve. |
 
-Une seule porte d'entrée sur les deux, écrite en click, sous deux noms :
+Une seule porte d'entrée sur les trois outils, écrite en click, sous deux noms :
 `make-ui <outil>` et `sprezzature-ui <outil>` sont le même appelable, donc
 ils ne peuvent pas diverger. `sprezzature-ui tools` liste les outils et dit
 si chacun peut tourner sur cette machine. La porte d'entrée argparse a été
 retirée le 2026-10-25, et depuis le 2026-11-04 plus aucune commande ne lit
 ses options avec argparse : les commandes par outil et `sprezzature-ui-mcp`
 sont en click elles aussi, et `-V` (ou `--version`) affiche la version du paquet,
-sur la porte d'entrée comme sur les deux outils et sur `sprezzature-ui-mcp`.
+sur la porte d'entrée comme sur chaque outil et sur `sprezzature-ui-mcp`.
 `sprezzature-ui skill` est la même commande que `sprezzature-ui-skill`, à une
 sous-commande de distance ; `sprezzature-ui tools` ne la liste pas, parce
-qu'elle n'est pas l'un des deux outils i18n. Chaque outil garde sa propre commande, et c'est elle
+qu'elle installe un dossier et ne lit aucun de vos fichiers. Chaque outil garde sa propre commande, et c'est elle
 qu'un script ou un crochet de pré-commit doit appeler.
 
 ## Cinq surfaces
@@ -94,15 +94,20 @@ sont parcourus récursivement, en sautant `node_modules`, `.git`,
 `__pycache__`, `dist`, `build`, `vendor` et `.venv`, sous le dossier que vous
 nommez : un projet rangé lui-même sous un dossier `build/` est bien lu. Un
 chemin qui n'existe pas est une erreur d'usage (sortie 2), pas un résultat
-propre. `--catalog CHEMIN` change le catalogue où `--fix` écrit.
+propre. `--catalog CHEMIN` change le catalogue où `--fix` écrit, pour un
+projet qui a son propre lecteur. L'outil de fabrication compile seulement
+`locales/i18n.yaml`.
 
 `--fix` écrit le catalogue et imprime, pour chaque chaîne déplacée, l'appel à
 coller à sa place. Il ne réécrit pas le site d'appel, et il sort toujours 1 :
 les chaînes restent dans le code tant que l'auteur ne les a pas remplacées.
 Une chaîne sans identifiant de message propre est rangée sous
-`<fichier>.line<N>`. Une langue dont il ne sait pas lire la valeur (un objet de
-pluriels, une valeur construite par du code) est nommée dans la sortie, pour
-être déplacée à la main. `--json` imprime une seule enveloppe,
+`<fichier>.line<N>`. Ce qu'il ne sait pas lire
+reste dans le code, nommé dans la sortie pour être déplacé à la main : une table de
+messages, un objet de pluriels, une valeur construite par du code, un prompt en
+f-string, un texte dont le fichier n'est pas en UTF-8. Quand `--fix` crée le
+catalogue, `locales:` liste les langues trouvées. Une liste déjà écrite reste telle
+quelle, tandis que la sortie nomme les langues qui y manquent. `--json` imprime une seule enveloppe,
 `{"ok": true, "data": ..., "error": null}`. Son champ `data` porte `written`,
 `catalog`, `notes` et `findings` sous `--fix`, la liste des constats sinon.
 `ok` dit que l'audit a tourné, qu'il ait trouvé quelque chose ou non.
@@ -169,8 +174,8 @@ sprezzature-ui-mcp --host 0.0.0.0 --port 9000
 ```
 
 Il sert la même application FastAPI, avec le point d'accès MCP monté sur
-`/mcp`. Les noms des outils sont les `operation_id` des routes : `health` et
-`audit_i18n`. `SPREZZATURE_UI_HOST` et `SPREZZATURE_UI_PORT` fixent les
+`/mcp`. Les noms des outils sont les `operation_id` des routes : `health`,
+`audit_i18n` et `audit_tells`. `SPREZZATURE_UI_HOST` et `SPREZZATURE_UI_PORT` fixent les
 valeurs par défaut.
 
 ### En skill
@@ -210,8 +215,10 @@ catalogue écrit à côté restent sur l'hôte.
 |---|---|---|
 | `I18N001` | `.js`, `.mjs`, `.cjs`, `.jsx`, `.ts`, `.tsx`, `.html`, `.htm` | une ligne qui déclare une table sous un nom révélateur (`const i18n = {`, `translations`, `messages`, `locales`, `strings`, `dictionary`, `lang`, …), ou un littéral objet avec au moins deux clés de langue (`{ en: …, fr: … }`) |
 | `I18N002` | `.py` | une constante de module ou de classe dont le nom contient `PROMPT` ou `INSTRUCTION`, affectée d'un littéral de chaîne ou d'une f-string |
+| `I18N000` | `.py` | un fichier qui ne se lit pas comme du Python : aucun de ses prompts n'a été contrôlé, donc l'audit ne le déclare pas propre |
 
-Il lit le JavaScript et le HTML ligne par ligne, et le Python par son AST
+L'audit lit le JavaScript et le HTML ligne par ligne. Quand un littéral présente une
+langue par ligne, seul un nom révélateur le trahit. Le Python est lu par son AST
 (abstract syntax tree, le code découpé en ses morceaux : ceci est une fonction, ceci est une chaîne). Il ne sait pas dire si une traduction est bonne,
 ni si une chaîne est seulement visible de l'utilisateur. « 0 findings » veut
 dire qu'aucune des deux formes n'a été trouvée, pas que l'interface est prête
@@ -227,9 +234,9 @@ sprezzature-ui-audit-tells web/ --fix      # flèches retirées, jetons de texte
 
 L'audit lit le HTML avec l'analyseur de la bibliothèque standard, puis les feuilles CSS locales que la page lie. Chaque
 règle cherche une répétition ou la forme exacte du gabarit, pas le procédé seul : un surtitre isolé ne déclenche rien, une
-frise chronologique en `<ol>` numérotée 01/02/03 non plus. La table des neuf règles se trouve dans
+frise chronologique en `<ol>` numérotée 01/02/03 non plus. La table des quatorze règles se trouve dans
 [`references/design-method.md`](https://github.com/warith-harchaoui/sprezzature-ui/blob/main/references/design-method.md).
-`--fix` laisse intactes la mise en page comme les feuilles liées.
+`--fix` ne modifie que la page et laisse intactes les feuilles liées.
 
 ## La moitié design
 

@@ -73,7 +73,7 @@ This skill ships both halves of the sprezzature-* loop:
 | Mode | Tool | Purpose |
 |---|---|---|
 | **Make** — generate UI | `references/` + `assets/components/*.html` + `assets/starter-page.html` + `assets/fonts/` + `sprezzature-ui-i18n-make` | Generation playbook: token map, decision tree below, copy-and-adapt component shapes, three-Roboto webfonts. `sprezzature-ui-i18n-make` scaffolds + compiles `locales/i18n.yaml` (GUI strings **and** prompts) and emits two loaders: a vanilla-JS one for the browser and `i18n_prompts.py` for Python. |
-| **Audit** — gate before ship | `sprezzature-ui-i18n-audit` + `sprezzature-ui-audit-tells` + `references/checklist.md` + `references/anti-patterns.md` + `references/ergonomics-criteria.md` | Pre-ship quality gate; eight-criteria ergonomic review; anti-pattern refusal list. `sprezzature-ui-i18n-audit` flags GUI translations embedded in JS/HTML (`I18N001`) and LLM (large language model, the kind of AI behind chatbots such as ChatGPT or Claude) prompts inlined in Python (`I18N002`); they belong in `locales/i18n.yaml`. `sprezzature-ui-audit-tells` flags the template chrome of generated design (`TELL001` to `TELL009`, table in `references/design-method.md`). |
+| **Audit** — gate before ship | `sprezzature-ui-i18n-audit` + `sprezzature-ui-audit-tells` + `references/checklist.md` + `references/anti-patterns.md` + `references/ergonomics-criteria.md` | Pre-ship quality gate; eight-criteria ergonomic review; anti-pattern refusal list. `sprezzature-ui-i18n-audit` flags GUI translations embedded in JS/HTML (`I18N001`) and LLM (large language model, the kind of AI behind chatbots such as ChatGPT or Claude) prompts inlined in Python (`I18N002`); they belong in `locales/i18n.yaml`. `sprezzature-ui-audit-tells` flags the template chrome of generated design (`TELL001` to `TELL014`, table in `references/design-method.md`). |
 
 Pair with `sprezzature-ux-laws` for canonical-law audits and `sprezzature-colors`
 for contrast / CVD audits on the emitted output.
@@ -283,6 +283,6 @@ Load these only when needed.
 ## Scripts
 
 - `sprezzature-ui-i18n-audit`, `sprezzature-ui-i18n-make` — the two i18n tools, from the `sprezzature-ui` package (see the i18n section above).
-- `sprezzature-ui-audit-tells` (or `sprezzature-ui audit-tells PATH`): the tells audit; `--json` for machines, `--fix` for the two mechanical repairs.
+- `sprezzature-ui-audit-tells` (or `sprezzature-ui audit-tells PATH`): the tells audit; `--json` for machines, `--fix` for the four mechanical repairs.
 - `sprezzature-ui-skill` — reports whether the installed copy of this skill is in step with the package; `--install` refreshes it (`--agent opencode` for OpenCode), `--path` prints where `pip` put it.
 - `validate_content.py`, in the monorepo's own scripts folder — the pre-ship content gate. Stdlib only. Checks SKILL.md frontmatter, forbidden framework imports, trademarked platform terms, marketing phrases, reference path resolution. Exit non-zero on any failure.

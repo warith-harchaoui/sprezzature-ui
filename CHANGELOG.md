@@ -64,10 +64,38 @@ bumps the version to 1.5.0.
 
 ### Fixed
 
+- **A mistyped option answers under `--json`.** The command printed its message on
+  stderr and left stdout empty, so a caller parsing JSON got nothing. It now
+  prints the failed envelope too. The exit code stays 2.
 - **The package installs on an Intel Mac again.** `mcp` pulls `cryptography`,
   whose last wheel for macOS x86_64 is 48.0.1. Above it, the installer compiled
   Rust sources and the whole install failed. Intel Macs now stop at 48.0.1;
   every other machine takes the latest.
+- **`sprezzature-ui-i18n-audit --fix` keeps a message whole.** A table laid out
+  with one locale per line gave each line its own id, so the English and the
+  French were two messages and `t()` answered in English to a French reader.
+- **The catalogue that `--fix` creates declares each locale it holds.** It said
+  `locales: [en]` over French text. A list the author wrote is left alone; the
+  output names what it lacks.
+- **Nothing flagged stays in the code without a word.** `--fix` names the
+  f-string prompts it leaves.
+- **A file that is not text is no longer clean.** A picture or a UTF-16 page gave
+  "0 findings" and exit 0 on both audits. They now exit 2 with one line that
+  names the file. `POST /v1/i18n-audit` answers 422.
+- `SPREZZATURE_UI_PORT=abc` ended `sprezzature-ui-mcp --help` in a traceback. The
+  command now names the bad value.
+- **Accents survive.** A Python file with a `coding:` line is read with its own
+  encoding, as is one that starts with a byte-order mark, which used to be
+  reported as not parsing (`I18N000`). A text whose file is not UTF-8 is no
+  longer written into the catalogue with a replacement character.
+- The next step printed by `--fix` names the project folder (`--dir`) when the
+  catalogue is elsewhere. `sprezzature-ui-i18n-make` names the catalogue that is
+  not UTF-8 instead of a byte offset alone.
+- `POST /v1/audit-tells` answered 500 to a page of thousands of nested tags. The
+  tree now stops at 128 levels; what is nested deeper is read as a sibling.
+- The documents said nine rules where the tells audit has fourteen, left
+  `audit_tells` out of the MCP tools, never named `I18N000`. Their example request
+  to `/v1/audit-tells` found nothing.
 
 ## [1.4.0] — 2026-12-10
 

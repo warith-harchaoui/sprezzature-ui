@@ -113,3 +113,49 @@ def test_the_mcp_server_announces_its_version_as_a_version() -> None:
     options = mcp.server.create_initialization_options()
     assert options.server_version == __version__
     assert options.instructions == mcp.description
+
+
+#: A page in UTF-16 without its mark: valid UTF-8, with a NUL after each letter.
+UTF_16 = ("<button>Learn more</button>" + TABLE).encode("utf-16-le")
+
+
+@pytest.mark.parametrize("raw", [b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR", UTF_16], ids=["png", "utf-16"])
+@pytest.mark.parametrize("tool", ["audit_i18n", "audit_generic_tells"])
+def test_a_file_that_is_not_text_is_not_clean(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], tool: str, raw: bytes
+) -> None:
+    """ "0 findings" and exit 0, on characters no tag is made of."""
+    import importlib
+
+    page = tmp_path / "page.html"
+    page.write_bytes(raw)
+    assert importlib.import_module(tool).main([str(page)]) == 2
+    printed = capsys.readouterr()
+    assert printed.out == ""
+    assert "page.html is not UTF-8 text" in printed.err
+
+
+def test_posted_characters_that_are_not_text_are_refused_with_422() -> None:
+    response = TestClient(app).post(
+        "/v1/i18n-audit", json={"source": UTF_16.decode(), "filename": "app.js"}
+    )
+    assert response.status_code == 422
+    assert "NUL" in response.json()["detail"]
+
+
+def test_a_port_that_is_not_a_number_is_one_sentence(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``SPREZZATURE_UI_PORT=abc`` ended even ``--help`` in a traceback."""
+    from sprezzature_ui.mcp import main
+
+    monkeypatch.setenv("SPREZZATURE_UI_PORT", "abc")
+    try:  # click returns the code of --help or raises it, from one version to the next
+        helped = main(["--help"])
+    except SystemExit as exc:
+        helped = exc.code
+    assert helped == 0
+    with pytest.raises(SystemExit) as stopped:
+        main([])
+    assert stopped.value.code == 2
+    assert "'abc' is not a valid integer" in capsys.readouterr().err

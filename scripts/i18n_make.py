@@ -447,6 +447,8 @@ def load_catalog(catalog: Path) -> dict[str, Any]:
     """
     try:
         data = yaml.load(catalog.read_text(encoding="utf-8"), Loader=_CatalogLoader)  # noqa: S506
+    except UnicodeDecodeError as exc:
+        raise ValueError(f"{catalog}: not UTF-8, save the file as UTF-8 ({exc})") from exc
     except yaml.YAMLError as exc:
         raise ValueError(f"{catalog}: not valid YAML ({exc})") from exc
     if data is None:
